@@ -1,0 +1,187 @@
+{
+    "format": 1,
+    "packs": [
+        {
+            "id": "en-simple",
+            "lang": "en",
+            "langcode": "en",
+            "name": "English (Simple English Wiktionary)",
+            "edition": "Simple English Wiktionary",
+            "url": "https://kaikki.org/dictionary/downloads/simple/simple-extract.jsonl.gz",
+            "sourcemb": 36,
+            "note": "Small and quick to build. Plain-language definitions written for learners."
+        },
+        {
+            "id": "en",
+            "lang": "en",
+            "langcode": "en",
+            "name": "English (English Wiktionary)",
+            "edition": "English Wiktionary",
+            "url": "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz",
+            "sourcemb": 24800,
+            "note": "The most complete English dictionary. The download holds every language of English Wiktionary, so building takes a few hours."
+        },
+        {
+            "id": "de",
+            "lang": "de",
+            "langcode": "de",
+            "name": "Deutsch",
+            "edition": "Deutsches Wiktionary",
+            "url": "https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz",
+            "sourcemb": 2900
+        },
+        {
+            "id": "fr",
+            "lang": "fr",
+            "langcode": "fr",
+            "name": "Français",
+            "edition": "Wiktionnaire",
+            "url": "https://kaikki.org/dictionary/downloads/fr/fr-extract.jsonl.gz",
+            "sourcemb": 6400
+        },
+        {
+            "id": "es",
+            "lang": "es",
+            "langcode": "es",
+            "name": "Español",
+            "edition": "Wikcionario",
+            "url": "https://kaikki.org/dictionary/downloads/es/es-extract.jsonl.gz",
+            "sourcemb": 1100
+        },
+        {
+            "id": "it",
+            "lang": "it",
+            "langcode": "it",
+            "name": "Italiano",
+            "edition": "Wikizionario",
+            "url": "https://kaikki.org/dictionary/downloads/it/it-extract.jsonl.gz",
+            "sourcemb": 540
+        },
+        {
+            "id": "nl",
+            "lang": "nl",
+            "langcode": "nl",
+            "name": "Nederlands",
+            "edition": "WikiWoordenboek",
+            "url": "https://kaikki.org/dictionary/downloads/nl/nl-extract.jsonl.gz",
+            "sourcemb": 1200
+        },
+        {
+            "id": "pt",
+            "lang": "pt",
+            "langcode": "pt",
+            "name": "Português",
+            "edition": "Wikcionário",
+            "url": "https://kaikki.org/dictionary/downloads/pt/pt-extract.jsonl.gz",
+            "sourcemb": 340
+        },
+        {
+            "id": "pl",
+            "lang": "pl",
+            "langcode": "pl",
+            "name": "Polski",
+            "edition": "Wikisłownik",
+            "url": "https://kaikki.org/dictionary/downloads/pl/pl-extract.jsonl.gz",
+            "sourcemb": 1020
+        },
+        {
+            "id": "cs",
+            "lang": "cs",
+            "langcode": "cs",
+            "name": "Čeština",
+            "edition": "Wikislovník",
+            "url": "https://kaikki.org/dictionary/downloads/cs/cs-extract.jsonl.gz",
+            "sourcemb": 270
+        },
+        {
+            "id": "el",
+            "lang": "el",
+            "langcode": "el",
+            "name": "Ελληνικά",
+            "edition": "Βικιλεξικό",
+            "url": "https://kaikki.org/dictionary/downloads/el/el-extract.jsonl.gz",
+            "sourcemb": 1500
+        },
+        {
+            "id": "ru",
+            "lang": "ru",
+            "langcode": "ru",
+            "name": "Русский",
+            "edition": "Викисловарь",
+            "url": "https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz",
+            "sourcemb": 2500
+        },
+        {
+            "id": "tr",
+            "lang": "tr",
+            "langcode": "tr",
+            "name": "Türkçe",
+            "edition": "Vikisözlük",
+            "url": "https://kaikki.org/dictionary/downloads/tr/tr-extract.jsonl.gz",
+            "sourcemb": 710
+        },
+        {
+            "id": "id",
+            "lang": "id",
+            "langcode": "id",
+            "name": "Bahasa Indonesia",
+            "edition": "Wikikamus",
+            "url": "https://kaikki.org/dictionary/downloads/id/id-extract.jsonl.gz",
+            "sourcemb": 30
+        },
+        {
+            "id": "ms",
+            "lang": "ms",
+            "langcode": "ms",
+            "name": "Bahasa Melayu",
+            "edition": "Wikikamus",
+            "url": "https://kaikki.org/dictionary/downloads/ms/ms-extract.jsonl.gz",
+            "sourcemb": 43
+        },
+        {
+            "id": "vi",
+            "lang": "vi",
+            "langcode": "vi",
+            "name": "Tiếng Việt",
+            "edition": "Wiktionary tiếng Việt",
+            "url": "https://kaikki.org/dictionary/downloads/vi/vi-extract.jsonl.gz",
+            "sourcemb": 270
+        },
+        {
+            "id": "ja",
+            "lang": "ja",
+            "langcode": "ja",
+            "name": "日本語",
+            "edition": "ウィクショナリー日本語版",
+            "url": "https://kaikki.org/dictionary/downloads/ja/ja-extract.jsonl.gz",
+            "sourcemb": 430
+        },
+        {
+            "id": "ko",
+            "lang": "ko",
+            "langcode": "ko",
+            "name": "한국어",
+            "edition": "위키낱말사전",
+            "url": "https://kaikki.org/dictionary/downloads/ko/ko-extract.jsonl.gz",
+            "sourcemb": 190
+        },
+        {
+            "id": "zh",
+            "lang": "zh",
+            "langcode": "zh",
+            "name": "中文",
+            "edition": "维基词典",
+            "url": "https://kaikki.org/dictionary/downloads/zh/zh-extract.jsonl.gz",
+            "sourcemb": 1900
+        },
+        {
+            "id": "th",
+            "lang": "th",
+            "langcode": "th",
+            "name": "ไทย",
+            "edition": "วิกิพจนานุกรม",
+            "url": "https://kaikki.org/dictionary/downloads/th/th-extract.jsonl.gz",
+            "sourcemb": 1600
+        }
+    ]
+}

@@ -2,6 +2,21 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.2.0
+
+Dictionary packs, built on the Moodle server from open Wiktionary data.
+
+- Catalogue of 20 Wiktionary editions published by kaikki.org, with one-click Install. A newer catalogue is read daily
+  from a configurable catalogue URL, falling back to the bundled `dictionaries.json`.
+- Ad hoc build task: downloads the source through Moodle's HTTP client, streams it line by line and writes a compact
+  SQLite pack (definitions, examples, IPA, syllables, synonyms, inflected forms) in batched transactions, then swaps
+  it in with one rename. A failed build keeps the installed pack and shows the reason.
+- Build from your own URL, an uploaded file, or a file copied into `$CFG->dataroot/readassist/import/`.
+- Read-only lookup engine that resolves inflected forms to their base form and regional languages to their main
+  pack.
+- Monthly scheduled task that rebuilds packs installed from a URL, with a setting to turn it off.
+- Dictionary packs tab: installed packs with source, entries, size, build time and status, Rebuild and Delete.
+
 ## 0.1.0
 
 First alpha: policy engine and settings.

@@ -1,0 +1,8 @@
+{"word": "study", "lang_code": "en", "lang": "English", "pos": "verb", "senses": [{"glosses": ["To acquire knowledge on a subject."], "examples": [{"text": "I study French every evening."}]}, {"glosses": ["To look at minutely."], "synonyms": [{"word": "examine"}]}], "forms": [{"form": "en-verb", "tags": ["inflection-template"]}, {"form": "studies", "tags": ["present", "singular", "third-person"]}, {"form": "studying", "tags": ["participle", "present"]}, {"form": "studied", "tags": ["past"]}], "sounds": [{"ipa": "/ˈstʌdi/"}], "hyphenations": [{"parts": ["stud", "y"]}], "synonyms": [{"word": "learn"}]}
+{"word": "study", "lang_code": "en", "lang": "English", "pos": "noun", "senses": [{"glosses": ["Mental effort to acquire knowledge."]}, {"glosses": ["A room in a house used for reading."]}], "forms": [{"form": "studies", "tags": ["plural"]}], "sounds": [{"ipa": "/ˈstʌdi/"}]}
+{"word": "studying", "lang_code": "en", "lang": "English", "pos": "verb", "senses": [{"glosses": ["present participle and gerund of study"], "form_of": [{"word": "study"}], "tags": ["form-of"]}]}
+{"word": "Haus", "lang_code": "de", "lang": "German", "pos": "noun", "senses": [{"glosses": ["house"]}], "translations": [{"lang_code": "fr", "word": "maison"}]}
+{"title": "Studdy", "redirect": "study"}
+{"word": "colour", "lang_code": "en", "lang": "English", "pos": "noun", "senses": [{"tags": ["no-gloss"]}]}
+{"word": "color", "lang_code": "en", "lang": "English", "pos": "noun", "senses": [{"glosses": ["The spectral composition of visible light."]}], "sounds": [{"enpr": "kŭl'ər"}, {"ipa": "/ˈkʌlɚ/"}], "hyphenation": "col‧or"}
+this line is not json
