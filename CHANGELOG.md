@@ -2,6 +2,31 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.6.0
+
+Classroom and mobile.
+
+- Quiz reader: on quiz attempt and review pages each question has a Listen button next to its number that reads the
+  question number, text and answer options, and pauses and resumes. Available wherever read aloud is, Exam-Safe
+  included.
+- Book reader: on Book chapters the toolbar reads the chapter content only. When a chapter has been read to the end,
+  a five second countdown with a Stay here button opens the next chapter the user can see, which goes on reading.
+  When the browser does not allow speech on the new page without a tap, the toolbar asks for one press of play.
+- Moodle App: the plugin registers with the app (`db/mobile.php`). A reading player docks above the tab bar on
+  course and activity pages and reads the formatted text of the page with the device voices, sentence by sentence
+  with highlighting, using the same sentence splitting, voice ranking, pronunciation rules and key points as the
+  site (the shared AMD builds are loaded into the app). A study sheet offers key points, the dictionary for a
+  selected word, wider text spacing and colour tints, as the policy allows. Android builds of the app cannot speak
+  in their web view, so there play opens the page in the device browser with automatic login. A ReadAssist item in
+  the app menu turns the player on or off and sets spacing and tint for the device.
+- New web service `local_readassist_get_reading_config` (Moodle App service): policy, reading language,
+  pronunciation rules and web address of a course or activity.
+- Backup and restore: course backups hold the course policy and course pronunciation rules, activity backups the
+  activity policy. Restored into a new course, or an existing course with its settings overwritten, the course
+  policy replaces the existing one; rules already in the course are not added twice; activities keep their policy
+  on restore, import and duplication. Values from the backup are checked as in the forms, and nothing is restored
+  for users without `local/readassist:configurecourse`.
+
 ## 0.5.0
 
 Study tools.

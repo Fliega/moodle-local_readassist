@@ -26,6 +26,13 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
+    'local_readassist_get_reading_config' => [
+        'classname' => \local_readassist\external\get_reading_config::class,
+        'description' => 'Returns the policy, reading language and pronunciation rules of a course or activity for the app.',
+        'type' => 'read',
+        'ajax' => true,
+        'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
+    ],
     'local_readassist_lookup_word' => [
         'classname' => \local_readassist\external\lookup_word::class,
         'description' => 'Looks a word up in the dictionary pack of the reading language, where the policy allows it.',

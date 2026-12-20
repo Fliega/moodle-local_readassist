@@ -128,6 +128,28 @@ final class toolbar_test extends advanced_testcase {
     }
 
     /**
+     * Quiz pages hand the question reader to the toolbar; ordinary pages and No-Go pages hand none.
+     *
+     * @return void
+     */
+    public function test_page_reader_config(): void {
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $this->course->id]);
+        $this->setUser($this->student);
+
+        $page = $this->make_page(context_module::instance($quiz->cmid));
+        $page->set_pagetype('mod-quiz-attempt');
+        $this->assertSame(['type' => 'quiz'], toolbar::for_page($page)->get_config()['reader']);
+
+        $this->assertNull(toolbar::for_page($this->make_page(context_module::instance($this->page->cmid)))->get_config()['reader']);
+
+        $this->setUser($this->teacher);
+        resolver::save_rule(context_module::instance($quiz->cmid), resolver::MODE_BLOCKED);
+        $page = $this->make_page(context_module::instance($quiz->cmid));
+        $page->set_pagetype('mod-quiz-attempt');
+        $this->assertNull(toolbar::for_page($page)->get_config()['reader']);
+    }
+
+    /**
      * The flashcard store key is the same for one user, differs between users, and does not contain the user id.
      *
      * @return void

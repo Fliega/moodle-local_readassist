@@ -2,6 +2,20 @@
 
 Notes for developers and site administrators moving between versions of ReadAssist.
 
+## 0.6.0
+
+- New web service `local_readassist_get_reading_config`, in the Moodle App service. Sites that limit the app service
+  to listed functions should add it.
+- `db/mobile.php` registers the plugin with the Moodle App: init method `\local_readassist\output\mobile::mobile_init`
+  (the reading player) and a main menu page `mobile_view`. App files live in `js/mobileapp/` and
+  `templates/mobileapp/`. The player script is built from `amd/build/tts_engine.min.js`, `study_tools.min.js` and
+  `toolbar_styles.min.js`, so those modules must stay free of imports other than each other.
+- `Reader` in `local_readassist/tts_engine` takes an optional `onfinish` callback, called when the last sentence was
+  read to the end.
+- The toolbar settings gain `reader` (`null`, `{type: 'quiz'}` or the Book chapter details) from
+  `\local_readassist\local\page_reader::for_page()`. New AMD module `local_readassist/page_readers`.
+- New backup and restore classes in `backup/moodle2/`. No database changes.
+
 ## 0.5.0
 
 - `resolver::resolve()` returns two more features: `study` (Full Study only) and `readingaids` (Full Study and

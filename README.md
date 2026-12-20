@@ -11,9 +11,10 @@ dictionary packs stored on your own server, and nothing a learner reads or looks
 Teachers and administrators decide where ReadAssist may be used: Full Study, Exam-Safe (read aloud only, as an
 accessibility aid during exams) or No-Go, for the whole site, a course category, a course or a single quiz.
 
-> **Status: alpha (0.5.0).** This release contains the policy engine, the control centre, the dictionary packs, the
-> web services, the reading toolbar with read aloud and the dictionary card, and the study tools. Moodle App support
-> and the accessibility conformance report follow in the next releases. Not for production use yet.
+> **Status: alpha (0.6.0).** This release contains the policy engine, the control centre, the dictionary packs, the
+> web services, the reading toolbar with read aloud and the dictionary card, the study tools, quiz and Book readers,
+> Moodle App support, and backup and restore of policies. The accessibility conformance report follows in the next
+> release. Not for production use yet.
 
 ## Features in this release
 
@@ -39,6 +40,24 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 - **Flashcards and exports, kept on the device:** Add card from the selection or the dictionary card saves the word,
   its definition and the sentence around it in the browser, per course. Export them as an Anki deck (.csv) or as
   Cornell notes (.md) with the outline and key points. Nothing is sent to the server.
+- **Quiz questions one at a time:** on quiz attempt and review pages every question gets a Listen button next to its
+  number. It reads the question number, the question text and the answer options in order, and pauses and resumes.
+  Read aloud stays available in Exam-Safe mode, so a quiz can allow it as an accommodation while the study tools stay
+  off.
+- **Book chapters that lead on:** on a Book chapter only the chapter is read, not the navigation around it. At the
+  end of a chapter a five second countdown opens the next chapter the learner can see, with a Stay here button, and
+  the next chapter goes on reading. Where the browser does not let a new page speak on its own, play asks for one
+  press.
+- **Moodle App:** a reading player docks above the tab bar on course and activity pages in the official app. It
+  reads the formatted text of the page (pages, Book chapters, quiz questions) with the voices of the device, with
+  the same pronunciation rules and policy as the site, and opens a study sheet with key points, the dictionary for a
+  selected word, wider text spacing and colour tints. The ReadAssist item in the app menu turns the player on or off
+  for the device. The Android app has no speech in its web view, so there the play button opens the page in the
+  browser of the device, logged in, where the toolbar reads it.
+- **Backup, restore and duplication:** course backups carry the course policy, the course pronunciation rules and the
+  policy of every activity, such as an Exam-Safe quiz. Restoring into a new course, or into an existing course with
+  its settings overwritten, brings them back; duplicated activities keep their policy. A rule the course already has
+  is not added twice, and nothing is restored for users who may not set ReadAssist policies there.
 - **Policy where it applies:** teachers see a shield in the toolbar with the policy cascade of the page, change the
   mode and feature locks of the activity or course on the spot, and check the result in a student preview. On No-Go
   pages they still see the toolbar so they can undo it; students see nothing.
@@ -139,6 +158,7 @@ address of its source.
 | `local_readassist_lookup_word` | Looks a word up in the pack of the reading language. Refused where the policy turns the dictionary off. Also in the Moodle App service |
 | `local_readassist_save_policy` | Sets the mode and locks of a category (`managesite`), course or activity (`configurecourse`) and returns the policy now in effect |
 | `local_readassist_record_usage` | Adds read aloud (`tts`) or study tool (`study`) uses, up to 100 per call, to the course counters. Also in the Moodle App service |
+| `local_readassist_get_reading_config` | Policy, reading language, pronunciation rules and web address of a course or activity, for the reading player of the Moodle App. In the Moodle App service |
 
 ## Privacy
 
@@ -146,14 +166,16 @@ The plugin tables hold no user ids. Study notes, flashcards and voice settings s
 personal data on the server is the reading language a user picks, kept as a user preference and included in privacy
 exports.
 
+The Moodle App keeps the player settings (on or off, spacing, tint, speed) on the device.
+
 Speech runs in the browser. By default only voices that run on the device are used, so the text being read never
 leaves it. If the site turns on online voices (Control centre > Site policy), browsers may send the text being read to
 their maker's speech service, for example the Natural voices of Microsoft Edge.
 
 ## Roadmap
 
-- Moodle App support, quiz question readers, Book chapter auto-advance, course backup and restore of policies
 - Accessibility conformance report and right-to-left layout
+- Speech inside the Android app, once its web view can speak
 
 ## Running the tests
 

@@ -28,6 +28,7 @@
 
 import Ajax from 'core/ajax';
 import Pending from 'core/pending';
+import {createPageReader} from 'local_readassist/page_readers';
 import {StudyDrawer} from 'local_readassist/study_drawer';
 import {pageStyles, toolbarStyles} from 'local_readassist/toolbar_styles';
 import {
@@ -203,7 +204,8 @@ class Toolbar {
         this.spotlight = loadSetting('spotlight', '0') === '1';
         const rate = parseFloat(loadSetting('rate', '1'));
         this.rate = SPEEDS.includes(rate) ? rate : 1;
-        this.rootSelector = READ_ROOTS.find((selector) => document.querySelector(selector)) || 'body';
+        const roots = config.reader && config.reader.root ? [config.reader.root, ...READ_ROOTS] : READ_ROOTS;
+        this.rootSelector = roots.find((selector) => document.querySelector(selector)) || 'body';
         this.root = document.querySelector(this.rootSelector);
 
         const template = host.querySelector('template');
@@ -227,6 +229,7 @@ class Toolbar {
                 rangeIn(sentence.paragraph, sentence.start + start, sentence.start + end)
             ),
             onstate: (state) => this.showState(state),
+            onfinish: () => this.pageReader.finished(this.scope),
             onerror: () => {
                 this.el.subtitle.textContent = this.strings.nospeech;
                 this.announce(this.strings.nospeech);
@@ -243,6 +246,7 @@ class Toolbar {
     start() {
         this.study = new StudyDrawer(this);
         this.study.start();
+        this.pageReader = createPageReader(this, this.config.reader);
         this.bindToolbar();
         this.bindPage();
         this.loadVoices();
@@ -250,6 +254,7 @@ class Toolbar {
         if (loadSetting('open', '0') === '1') {
             this.openCapsule(false);
         }
+        this.pageReader.start();
     }
 
     /**
@@ -570,6 +575,7 @@ class Toolbar {
      * @returns {void}
      */
     closeCapsule() {
+        this.pageReader.cancel(false);
         this.reader.stop();
         this.closeDrawer(false);
         this.study.close(false);
@@ -644,6 +650,31 @@ class Toolbar {
     }
 
     /**
+     * Reads sentences collected by a page reader, such as one quiz question.
+     *
+     * @param {Array} sentences Sentences from collectSentences().
+     * @param {string} scope Name of what is read.
+     * @returns {void}
+     */
+    readSentences(sentences, scope) {
+        if (!this.features().tts || !this.hasVoice(this.policy.lang)) {
+            return;
+        }
+        if (!sentences.length) {
+            this.announce(this.strings.nosentences);
+            return;
+        }
+        if (this.el.capsule.hidden) {
+            this.openCapsule(false);
+        }
+        this.scope = scope;
+        this.reader.load(sentences);
+        this.follow = true;
+        this.reader.play(0);
+        this.countUse();
+    }
+
+    /**
      * Returns the first sentence on screen, so reading starts where the reader is.
      *
      * @param {Array} sentences Sentences.
@@ -693,6 +724,9 @@ class Toolbar {
         this.el.capsule.classList.toggle('ra-playing', playing);
         this.el.play.setAttribute('aria-label', playing ? this.strings.pause : this.strings.play);
         this.el.play.title = playing ? this.strings.pause : this.strings.play;
+        if (this.pageReader) {
+            this.pageReader.stateChanged(state);
+        }
         if (state === 'stopped') {
             this.currentRange = null;
             this.el.recenter.hidden = true;

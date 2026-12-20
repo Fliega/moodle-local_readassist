@@ -578,6 +578,7 @@ export class Reader {
      * @param {function(object, number, number): void} options.onword Called with a sentence and word offsets.
      * @param {function(string): void} options.onstate Called with playing, paused or stopped.
      * @param {function(string): void} options.onerror Called with the error when the device cannot speak.
+     * @param {function(): void} [options.onfinish] Called after the last sentence was read to the end.
      */
     constructor(options) {
         this.options = options;
@@ -771,6 +772,9 @@ export class Reader {
             this.index = 0;
             this.token++;
             this.setState('stopped');
+            if (this.options.onfinish) {
+                this.options.onfinish();
+            }
             return;
         }
         this.index++;
