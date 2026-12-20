@@ -2,6 +2,23 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.3.0
+
+Web services, events and lifecycle.
+
+- Web service `local_readassist_lookup_word`: looks a word up in the pack of the reading language. The policy of the
+  page is checked on the server, so Exam-Safe and No-Go pages, Safe Exam Browser and locked dictionaries get no
+  definitions.
+- Web service `local_readassist_save_policy`: sets the policy of a category, course or activity and returns the
+  policy now in effect, for the governance drawer.
+- Web service `local_readassist_record_usage`: anonymous read aloud and study tool counters per course and day.
+- Events `policy_updated` and `site_policy_updated`, fired only when something changed.
+- Policies, pronunciation rules and usage counters are removed with their category, course or activity, including
+  the activities of a deleted course.
+- Policy rules are cached (application cache `rules`), so pages do not query the policy table once the cache is warm.
+- Course pronunciation rules page (Course > More > ReadAssist pronunciation).
+- Usage tab in the control centre, and a weekly task that deletes counters older than 400 days.
+
 ## 0.2.0
 
 Dictionary packs, built on the Moodle server from open Wiktionary data.

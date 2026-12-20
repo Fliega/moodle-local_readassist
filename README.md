@@ -11,9 +11,9 @@ dictionary packs stored on your own server, and nothing a learner reads or looks
 Teachers and administrators decide where ReadAssist may be used: Full Study, Exam-Safe (read aloud only, as an
 accessibility aid during exams) or No-Go, for the whole site, a course category, a course or a single quiz.
 
-> **Status: alpha (0.2.0).** This release contains the policy engine, the policy settings in course, activity and
-> category settings, the control centre and the dictionary packs. The reading toolbar, the dictionary popover and the
-> study tools follow in the next releases. Not for production use yet.
+> **Status: alpha (0.3.0).** This release contains the policy engine, the policy settings in course, activity and
+> category settings, the control centre, the dictionary packs and the web services the reading toolbar will use. The
+> reading toolbar, the dictionary popover and the study tools follow in the next releases. Not for production use yet.
 
 ## Features in this release
 
@@ -35,6 +35,15 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
   IPA, syllables, synonyms, and inflected forms that lead to their base form (studying to study). No pack host,
   account or API key. Servers without internet access upload the source file or copy it into the import folder.
   Installed packs are rebuilt every month so they follow Wiktionary.
+- **Web services checked on the server:** word lookup, policy changes from the page, and usage counting. A lookup on
+  an Exam-Safe or No-Go page, in Safe Exam Browser or where the dictionary is locked is refused, whatever the page
+  sends.
+- **Course pronunciation rules:** teachers add their own rules in the course (More > ReadAssist pronunciation), on top
+  of the site rules.
+- **Anonymous usage totals:** read aloud plays, dictionary lookups and study tool uses per course and day, shown on
+  the Usage tab of the control centre. Counters are deleted after 400 days.
+- **Clean up on delete:** policies, pronunciation rules and counters go with the category, course or activity they
+  belong to. Policy changes are logged.
 
 ## Requirements
 
@@ -57,6 +66,8 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 | Course settings > ReadAssist | Mode and feature locks for the course |
 | Activity settings > ReadAssist | Mode and feature locks for one activity, for example a quiz |
 | Control centre > Pronunciation | Site pronunciation rules |
+| Course > More > ReadAssist pronunciation | Pronunciation rules of one course |
+| Control centre > Usage | Anonymous usage totals of the last 30 days |
 | Control centre > Dictionary packs | Install, rebuild and delete packs, build from your own URL or file, catalogue URL, monthly updates |
 
 ## Capabilities
@@ -95,6 +106,14 @@ Dictionary packs are files in `$CFG->dataroot/readassist/dict/`, outside the dat
 Dictionary data comes from Wiktionary and is available under CC BY-SA 4.0 and the GFDL. Each pack keeps the name and
 address of its source.
 
+## Web services
+
+| Function | Use |
+| --- | --- |
+| `local_readassist_lookup_word` | Looks a word up in the pack of the reading language. Refused where the policy turns the dictionary off. Also in the Moodle App service |
+| `local_readassist_save_policy` | Sets the mode and locks of a category (`managesite`), course or activity (`configurecourse`) and returns the policy now in effect |
+| `local_readassist_record_usage` | Adds read aloud (`tts`) or study tool (`study`) uses, up to 100 per call, to the course counters. Also in the Moodle App service |
+
 ## Privacy
 
 The plugin tables hold no user ids. Study notes, flashcards and voice settings stay in the learner's browser. The only
@@ -103,7 +122,6 @@ exports.
 
 ## Roadmap
 
-- Dictionary web service, lifecycle events and usage totals
 - Reading toolbar: read aloud with word highlighting that does not change the page, voice ranking, pronunciation
   rules applied in speech
 - Study tools: key takeaways, bionic reading, speed reading, focus sounds, Anki and Cornell notes exports

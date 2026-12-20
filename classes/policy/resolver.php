@@ -18,10 +18,13 @@ declare(strict_types=1);
 
 namespace local_readassist\policy;
 
+use cache;
 use coding_exception;
 use context;
 use core_useragent;
 use invalid_parameter_exception;
+use local_readassist\event\policy_updated;
+use local_readassist\event\site_policy_updated;
 use stdClass;
 
 /**
@@ -61,6 +64,9 @@ final class resolver {
 
     /** @var string User preference holding the reading language chosen by the user. */
     public const PREF_LANG = 'local_readassist_lang';
+
+    /** @var string Cache of the policy rules, keyed by context id. Contexts without a rule hold 0. */
+    public const CACHE_RULES = 'rules';
 
     /** @var string Folder inside $CFG->dataroot that holds everything ReadAssist stores on disk. */
     public const DATAROOT_DIR = 'readassist';
@@ -160,24 +166,39 @@ final class resolver {
     }
 
     /**
-     * Saves the site-wide policy.
+     * Saves the site-wide policy and logs the change.
      *
      * @param bool $enabled Whether ReadAssist loads anywhere on the site.
      * @param int $mode Site default mode (not inherit).
      * @param array $locks Lock name => bool.
      * @param bool $seblockdown Whether Safe Exam Browser forces Exam-Safe mode.
-     * @return void
+     * @param bool $log Whether to fire the site_policy_updated event when something changed.
+     * @return bool Whether anything changed.
      */
-    public static function save_site_policy(bool $enabled, int $mode, array $locks, bool $seblockdown): void {
+    public static function save_site_policy(bool $enabled, int $mode, array $locks, bool $seblockdown, bool $log = true): bool {
         if (!in_array($mode, [self::MODE_BLOCKED, self::MODE_EXAM_SAFE, self::MODE_FULL], true)) {
             throw new invalid_parameter_exception('Invalid site policy mode: ' . $mode);
         }
-        set_config('enabled', $enabled ? 1 : 0, 'local_readassist');
-        set_config('defaultmode', $mode, 'local_readassist');
-        set_config('seblockdown', $seblockdown ? 1 : 0, 'local_readassist');
+        $config = get_config('local_readassist');
+        $values = ['enabled' => $enabled ? 1 : 0, 'defaultmode' => $mode, 'seblockdown' => $seblockdown ? 1 : 0];
         foreach (self::LOCKS as $lock) {
-            set_config('lock' . $lock, empty($locks[$lock]) ? 0 : 1, 'local_readassist');
+            $values['lock' . $lock] = empty($locks[$lock]) ? 0 : 1;
         }
+
+        $changed = false;
+        foreach ($values as $name => $value) {
+            if (!isset($config->{$name}) || (string)$config->{$name} !== (string)$value) {
+                set_config($name, $value, 'local_readassist');
+                $changed = true;
+            }
+        }
+
+        if ($changed && $log) {
+            site_policy_updated::create([
+                'other' => ['enabled' => $enabled, 'mode' => $mode, 'seblockdown' => $seblockdown],
+            ])->trigger();
+        }
+        return $changed;
     }
 
     /**
@@ -199,10 +220,22 @@ final class resolver {
             return [];
         }
 
-        $rules = $DB->get_records_list(self::TABLE, 'contextid', array_keys($path), '', 'contextid, ' . self::rule_fields());
+        $cache = cache::make('local_readassist', self::CACHE_RULES);
+        $rules = $cache->get_many(array_keys($path));
+        $missing = array_keys(array_filter($rules, fn($rule) => $rule === false));
+        if ($missing) {
+            $found = $DB->get_records_list(self::TABLE, 'contextid', $missing, '', 'contextid, ' . self::rule_fields());
+            $fill = [];
+            foreach ($missing as $id) {
+                $fill[$id] = $found[$id] ?? 0;
+                $rules[$id] = $fill[$id];
+            }
+            $cache->set_many($fill);
+        }
+
         $result = [];
         foreach ($path as $id => $ctx) {
-            if (isset($rules[$id])) {
+            if (!empty($rules[$id])) {
                 $result[] = [$ctx, $rules[$id]];
             }
         }
@@ -222,14 +255,14 @@ final class resolver {
     }
 
     /**
-     * Saves the policy override of a context. Inherit with no locks removes the override.
+     * Saves the policy override of a context and logs the change. Inherit with no locks removes the override.
      *
      * @param context $context Category, course or module context.
      * @param int $mode One of the MODE_ constants.
      * @param array $locks Lock name => bool.
-     * @return void
+     * @return bool Whether anything changed.
      */
-    public static function save_rule(context $context, int $mode, array $locks = []): void {
+    public static function save_rule(context $context, int $mode, array $locks = []): bool {
         global $DB;
 
         if (!in_array((int)$context->contextlevel, self::OVERRIDE_LEVELS, true)) {
@@ -246,22 +279,65 @@ final class resolver {
             $haslock = $haslock || !empty($locks[$lock]);
         }
 
-        $existing = $DB->get_record(self::TABLE, ['contextid' => $context->id], 'id');
+        $existing = $DB->get_record(self::TABLE, ['contextid' => $context->id]);
         if ($mode === self::MODE_INHERIT && !$haslock) {
-            if ($existing) {
-                $DB->delete_records(self::TABLE, ['id' => $existing->id]);
+            if (!$existing) {
+                return false;
             }
-            return;
+            $DB->delete_records(self::TABLE, ['id' => $existing->id]);
+            self::rule_changed($context, (int)$existing->id, $mode);
+            return true;
         }
 
+        if ($existing && !self::differs($existing, $record)) {
+            return false;
+        }
         $record->timemodified = time();
         if ($existing) {
             $record->id = (int)$existing->id;
             $DB->update_record(self::TABLE, $record);
         } else {
             $record->timecreated = $record->timemodified;
-            $DB->insert_record(self::TABLE, $record);
+            $record->id = (int)$DB->insert_record(self::TABLE, $record);
         }
+        self::rule_changed($context, $record->id, $mode);
+        return true;
+    }
+
+    /**
+     * Whether a stored rule has a different mode or locks than a new one.
+     *
+     * @param stdClass $existing Stored rule.
+     * @param stdClass $record New rule.
+     * @return bool
+     */
+    private static function differs(stdClass $existing, stdClass $record): bool {
+        if ((int)$existing->mode !== (int)$record->mode) {
+            return true;
+        }
+        foreach (self::LOCKS as $lock) {
+            if ((int)$existing->{'lock' . $lock} !== (int)$record->{'lock' . $lock}) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Drops the cached rule of a context and logs the change.
+     *
+     * @param context $context Context of the rule.
+     * @param int $ruleid Rule id.
+     * @param int $mode New mode.
+     * @return void
+     */
+    private static function rule_changed(context $context, int $ruleid, int $mode): void {
+        cache::make('local_readassist', self::CACHE_RULES)->delete((int)$context->id);
+        policy_updated::create([
+            'context' => $context,
+            'objectid' => $ruleid,
+            'other' => ['mode' => $mode],
+        ])->trigger();
     }
 
     /**
@@ -273,6 +349,25 @@ final class resolver {
     public static function delete_rule(int $contextid): void {
         global $DB;
         $DB->delete_records(self::TABLE, ['contextid' => $contextid]);
+        cache::make('local_readassist', self::CACHE_RULES)->delete($contextid);
+    }
+
+    /**
+     * Removes the policy overrides of contexts that no longer exist.
+     *
+     * Deleting a course removes its activities without an event for each, so their rules are found this way.
+     *
+     * @return int Number of rules removed.
+     */
+    public static function delete_orphaned_rules(): int {
+        global $DB;
+        $select = 'NOT EXISTS (SELECT 1 FROM {context} ctx WHERE ctx.id = {' . self::TABLE . '}.contextid)';
+        $count = $DB->count_records_select(self::TABLE, $select);
+        if ($count) {
+            $DB->delete_records_select(self::TABLE, $select);
+            cache::make('local_readassist', self::CACHE_RULES)->purge();
+        }
+        return $count;
     }
 
     /**

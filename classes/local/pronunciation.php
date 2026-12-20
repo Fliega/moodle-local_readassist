@@ -208,4 +208,19 @@ final class pronunciation {
         global $DB;
         $DB->delete_records(self::TABLE, ['contextid' => $contextid]);
     }
+
+    /**
+     * Removes the rules of contexts that no longer exist.
+     *
+     * @return int Number of rules removed.
+     */
+    public static function delete_orphaned_rules(): int {
+        global $DB;
+        $select = 'NOT EXISTS (SELECT 1 FROM {context} ctx WHERE ctx.id = {' . self::TABLE . '}.contextid)';
+        $count = $DB->count_records_select(self::TABLE, $select);
+        if ($count) {
+            $DB->delete_records_select(self::TABLE, $select);
+        }
+        return $count;
+    }
 }

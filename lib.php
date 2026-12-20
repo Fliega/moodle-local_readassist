@@ -15,7 +15,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Callbacks that Moodle still calls through lib.php: activity settings form, category navigation, user preferences.
+ * Callbacks that Moodle still calls through lib.php: activity settings form, category and course navigation, user
+ * preferences.
  *
  * @package    local_readassist
  * @author     Fliega
@@ -81,6 +82,28 @@ function local_readassist_extend_navigation_category_settings(navigation_node $p
         navigation_node::TYPE_SETTING,
         null,
         'local_readassist_categorypolicy',
+        new pix_icon('i/settings', '')
+    );
+}
+
+/**
+ * Adds the course pronunciation rules page to the course administration menu.
+ *
+ * @param navigation_node $navigation Course administration node.
+ * @param stdClass $course Course.
+ * @param context_course $context Course context.
+ * @return void
+ */
+function local_readassist_extend_navigation_course(navigation_node $navigation, stdClass $course, context_course $context): void {
+    if ((int)$course->id === (int)SITEID || !has_capability('local/readassist:configurecourse', $context)) {
+        return;
+    }
+    $navigation->add(
+        get_string('pronunciationcourse', 'local_readassist'),
+        new moodle_url('/local/readassist/pronunciation.php', ['courseid' => $course->id]),
+        navigation_node::TYPE_SETTING,
+        null,
+        'local_readassist_pronunciation',
         new pix_icon('i/settings', '')
     );
 }

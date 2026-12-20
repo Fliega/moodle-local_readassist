@@ -33,7 +33,8 @@ function xmldb_local_readassist_install(): bool {
         true,
         \local_readassist\policy\resolver::MODE_FULL,
         [],
-        true
+        true,
+        false
     );
     return true;
 }
