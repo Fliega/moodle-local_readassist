@@ -20,14 +20,16 @@ namespace local_readassist;
 
 use context;
 use context_course;
+use core\hook\output\before_footer_html_generation;
 use core_course\hook\after_form_definition;
 use core_course\hook\after_form_definition_after_data;
 use core_course\hook\after_form_submission;
 use local_readassist\local\policy_elements;
+use local_readassist\output\toolbar;
 use local_readassist\policy\resolver;
 
 /**
- * Hook callbacks: the course policy section in the course settings form.
+ * Hook callbacks: the course policy section in the course settings form and the reading toolbar.
  *
  * @package    local_readassist
  * @author     Fliega
@@ -81,5 +83,22 @@ final class hook_callbacks {
         }
         [$mode, $locks] = policy_elements::extract($data);
         resolver::save_rule($context, $mode, $locks);
+    }
+
+    /**
+     * Adds the reading toolbar to the end of the page.
+     *
+     * @param before_footer_html_generation $hook Hook collecting the footer HTML.
+     * @return void
+     */
+    public static function before_footer(before_footer_html_generation $hook): void {
+        global $PAGE;
+
+        $toolbar = toolbar::for_page($PAGE);
+        if ($toolbar === null) {
+            return;
+        }
+        $hook->add_html($hook->renderer->render($toolbar));
+        $PAGE->requires->js_call_amd('local_readassist/app', 'init', ['#' . $toolbar->get_id()]);
     }
 }

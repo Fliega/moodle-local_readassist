@@ -38,4 +38,8 @@ $callbacks = [
         'hook' => \core_course\hook\after_form_submission::class,
         'callback' => [\local_readassist\hook_callbacks::class, 'course_form_submission'],
     ],
+    [
+        'hook' => \core\hook\output\before_footer_html_generation::class,
+        'callback' => [\local_readassist\hook_callbacks::class, 'before_footer'],
+    ],
 ];

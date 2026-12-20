@@ -1,0 +1,6 @@
+/* The reading toolbar draws itself in a shadow root; only its host is styled here. */
+@media print {
+    .local-readassist-host {
+        display: none;
+    }
+}
