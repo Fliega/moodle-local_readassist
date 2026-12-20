@@ -135,15 +135,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 3px solid var(--ra-accent); outline-offset: 2px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .launcher {
-    position: fixed; right: 16px; bottom: calc(var(--ra-bottom, 0px) + 16px + env(safe-area-inset-bottom));
+    position: fixed; inset-inline-end: 16px;
+    bottom: calc(var(--ra-bottom, 0px) + 16px + env(safe-area-inset-bottom));
     z-index: 99999; width: 52px; height: 52px; border-radius: 26px; border: 0; background: var(--ra-bg);
     box-shadow: 0 6px 20px rgba(15, 23, 42, .35); display: grid; place-items: center;
 }
 .bar {
-    position: fixed; left: 8px; right: 8px; bottom: calc(var(--ra-bottom, 0px) + 8px + env(safe-area-inset-bottom));
+    position: fixed; inset-inline: 8px; bottom: calc(var(--ra-bottom, 0px) + 8px + env(safe-area-inset-bottom));
     z-index: 99999; display: flex; align-items: center; gap: 6px; padding: 8px 10px; min-height: 64px;
     border-radius: 18px; background: var(--ra-bg); box-shadow: 0 8px 28px rgba(15, 23, 42, .4);
-    max-width: 560px; margin: 0 auto; touch-action: pan-x;
+    max-width: 560px; margin-inline: auto; touch-action: pan-x;
 }
 .play {
     flex: none; width: 44px; height: 44px; border-radius: 22px; border: 0; background: var(--ra-accent);
@@ -166,10 +167,10 @@ svg { width: 22px; height: 22px; fill: currentColor; }
 .playing .icon-play, .icon-pause { display: none; }
 .playing .icon-pause { display: block; }
 .sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 100000; max-height: 75vh; overflow-y: auto;
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 100000; max-height: 75vh; overflow-y: auto;
     padding: 8px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
     background: var(--ra-bg); box-shadow: 0 -10px 30px rgba(15, 23, 42, .45);
-    max-width: 640px; margin: 0 auto;
+    max-width: 640px; margin-inline: auto;
 }
 .grip { width: 40px; height: 4px; border-radius: 2px; background: #475569; margin: 4px auto 10px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; }
@@ -848,6 +849,7 @@ ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
                 const item = make('li');
                 const button = make('button', 'point', point.text);
                 button.type = 'button';
+                button.dir = 'auto';
                 button.setAttribute('aria-label', format(strings.point, index + 1) + ': ' + point.text);
                 button.addEventListener('click', () => this.jumpTo(sentences[point.index]));
                 item.append(button);
@@ -947,6 +949,8 @@ ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
                 return result;
             }
             const card = make('div', 'entry');
+            card.lang = (result.lang || this.config.lang || '').replace('_', '-');
+            card.dir = 'auto';
             card.append(make('p', 'headword', result.headword || word));
             result.entries.slice(0, 2).forEach((entry) => {
                 const line = [entry.pos, entry.ipa ? '/' + entry.ipa.replace(/^\/|\/$/g, '') + '/' : '']

@@ -65,6 +65,11 @@ final class cockpit {
         foreach (self::TABS as $tab) {
             $tabs[] = new tabobject($tab, self::url($tab), get_string('tab_' . $tab, 'local_readassist'));
         }
+        $tabs[] = new tabobject(
+            'compliance',
+            new moodle_url('/local/readassist/admin/compliance.php'),
+            get_string('tab_compliance', 'local_readassist')
+        );
         return $tabs;
     }
 

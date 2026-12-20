@@ -104,7 +104,7 @@ button { cursor: pointer; }
     -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
 .ra-launcher {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; padding-inline: 10px 14px; font-weight: 600;
 }
 .ra-launcher:hover { border-color: var(--ra-accent); }
 .ra-kbd, .ra-badge {
@@ -112,7 +112,7 @@ button { cursor: pointer; }
     background: var(--ra-surface); color: var(--ra-muted); border: 1px solid var(--ra-border); white-space: nowrap;
 }
 .ra-capsule {
-    display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 6px;
+    display: flex; align-items: center; gap: 6px; padding-block: 6px; padding-inline: 6px 8px;
     max-width: calc(100vw - 32px); flex-wrap: wrap;
 }
 .ra-btn {
@@ -163,12 +163,13 @@ button { cursor: pointer; }
 .ra-badge.ra-examsafe { background: var(--ra-warn-bg); color: var(--ra-warn-fg); border-color: transparent; }
 .ra-badge.ra-nogo { background: var(--ra-danger-bg); color: var(--ra-danger-fg); border-color: transparent; }
 .ra-recenter {
-    inset-inline-start: 50%; transform: translateX(-50%); inset-block-end: 84px;
+    inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 32px); inset-block-end: 84px;
     padding: 6px 14px; font-size: 13px; font-weight: 700;
 }
 .ra-previewbar {
-    inset-block-end: auto; inset-block-start: 12px; inset-inline-start: 50%; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; font-size: 13px; font-weight: 600;
+    inset-block-end: auto; inset-block-start: 12px; inset-inline: 0; margin-inline: auto; width: max-content;
+    max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 10px; padding-block: 6px;
+    padding-inline: 14px 6px; font-size: 13px; font-weight: 600;
     background: var(--ra-warn-bg); color: var(--ra-warn-fg);
 }
 .ra-selbar {
@@ -229,7 +230,9 @@ button { cursor: pointer; }
 .ra-mode-input:disabled + .ra-mode { opacity: .45; cursor: default; }
 .ra-note { margin: 8px 0 0; font-size: 13px; color: var(--ra-warn-fg); background: var(--ra-warn-bg);
     padding: 6px 10px; border-radius: 8px; }
-.ra-check, .ra-switch { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; cursor: pointer; }
+.ra-check, .ra-switch {
+    display: flex; align-items: center; gap: 8px; min-height: 24px; margin: 6px 0; font-size: 14px; cursor: pointer;
+}
 .ra-check input, .ra-switch input { width: 18px; height: 18px; margin: 0; accent-color: var(--ra-accent); }
 .ra-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .ra-primary {
@@ -238,7 +241,7 @@ button { cursor: pointer; }
 }
 .ra-primary:disabled { opacity: .6; cursor: default; }
 .ra-foot { margin: 20px 0 0; font-size: 14px; }
-.ra-foot a { color: var(--ra-accent); }
+.ra-foot a { display: inline-block; padding-block: 4px; color: var(--ra-accent); }
 .ra-study .ra-context { margin-bottom: 10px; }
 .ra-tabs { display: flex; gap: 2px; margin: 0 0 14px; border-bottom: 1px solid var(--ra-border); }
 .ra-tab {

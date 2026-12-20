@@ -74,7 +74,7 @@
         </button>
         <span class="ra-wave" data-ra="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <span class="ra-status">
-            <span class="ra-title" data-ra="title"></span>
+            <span class="ra-title" dir="auto" data-ra="title"></span>
             <span class="ra-subtitle" data-ra="subtitle"></span>
         </span>
         <span class="ra-badge" data-ra="badge" hidden></span>
@@ -108,7 +108,7 @@
 
     <div class="ra-popover" role="dialog" aria-labelledby="ra-popover-title" data-ra="popover" hidden>
         <div class="ra-popover-head">
-            <h2 class="ra-popover-title" id="ra-popover-title" tabindex="-1" data-ra="poptitle"></h2>
+            <h2 class="ra-popover-title" id="ra-popover-title" tabindex="-1" dir="auto" data-ra="poptitle"></h2>
             <button type="button" class="ra-btn ra-round" data-ra="popclose" aria-label="{{#str}}closebuttontitle, core{{/str}}">
                 <svg class="ra-icon ra-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
@@ -116,7 +116,7 @@
         <div class="ra-popover-body" data-ra="popbody"></div>
     </div>
 
-    <aside class="ra-drawer ra-study" id="ra-study" role="dialog" aria-labelledby="ra-study-title" data-ra="study" hidden>
+    <div class="ra-drawer ra-study" id="ra-study" role="dialog" aria-labelledby="ra-study-title" data-ra="study" hidden>
         <div class="ra-drawer-head">
             <h2 class="ra-drawer-title" id="ra-study-title" tabindex="-1" data-ra="studytitle">{{#str}}studytools, local_readassist{{/str}}</h2>
             <button type="button" class="ra-btn ra-round" data-ra="studyclose" aria-label="{{#str}}closebuttontitle, core{{/str}}">
@@ -187,7 +187,7 @@
                 </div>
             </form>
         </section>
-    </aside>
+    </div>
 
     <div class="ra-rsvp" role="dialog" aria-modal="true" aria-labelledby="ra-rsvp-title" data-ra="rsvp" hidden>
         <div class="ra-rsvp-card">
@@ -197,7 +197,7 @@
                     <svg class="ra-icon ra-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
-            <div class="ra-rsvp-stage" aria-hidden="true">
+            <div class="ra-rsvp-stage" dir="auto" aria-hidden="true">
                 <span class="ra-rsvp-before" data-ra="rsvpbefore"></span><span class="ra-rsvp-focus" data-ra="rsvpfocus"></span><span class="ra-rsvp-after" data-ra="rsvpafter"></span>
             </div>
             <div class="ra-rsvp-progress" aria-hidden="true"><i data-ra="rsvpbar"></i></div>
@@ -217,7 +217,7 @@
     </div>
 
     {{#canmanage}}
-    <aside class="ra-drawer" id="ra-drawer" role="dialog" aria-labelledby="ra-drawer-title" data-ra="drawer" hidden>
+    <div class="ra-drawer" id="ra-drawer" role="dialog" aria-labelledby="ra-drawer-title" data-ra="drawer" hidden>
         <div class="ra-drawer-head">
             <h2 class="ra-drawer-title" id="ra-drawer-title" tabindex="-1">{{#str}}governance, local_readassist{{/str}}</h2>
             <button type="button" class="ra-btn ra-round" data-ra="drawerclose" aria-label="{{#str}}closebuttontitle, core{{/str}}">
@@ -253,7 +253,7 @@
         {{#controlcentreurl}}
         <p class="ra-foot"><a href="{{controlcentreurl}}">{{#str}}controlcentre, local_readassist{{/str}}</a></p>
         {{/controlcentreurl}}
-    </aside>
+    </div>
     {{/canmanage}}
 
     <div class="ra-previewbar" data-ra="previewbar" hidden>
