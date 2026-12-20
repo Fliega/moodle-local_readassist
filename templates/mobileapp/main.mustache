@@ -1,0 +1,66 @@
+{{=<% %>=}}
+<%!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+%>
+<%!
+    @template local_readassist/mobileapp/main
+
+    ReadAssist page of the Moodle App menu, rendered by the app with Ionic components.
+    Mustache uses <% %> here because the app reads {{ }} itself.
+
+    Context variables required for this template:
+    * tints - Colour tints, each with name and label.
+
+    Example context (json):
+    {
+        "tints": [
+            {"name": "none", "label": "No tint"},
+            {"name": "cream", "label": "Cream"}
+        ]
+    }
+%>
+<ion-card>
+    <ion-card-content>
+        <p>{{ 'plugin.local_readassist.app_intro' | translate }}</p>
+        <p *ngIf="canSpeak"><strong>{{ 'plugin.local_readassist.app_speechyes' | translate }}</strong></p>
+        <p *ngIf="!canSpeak"><strong>{{ 'plugin.local_readassist.app_speechno' | translate }}</strong></p>
+    </ion-card-content>
+</ion-card>
+<ion-list>
+    <ion-item class="ion-text-wrap">
+        <ion-toggle [(ngModel)]="player" (ionChange)="saveSetting('player', player)" justify="space-between">
+            <p class="item-heading">{{ 'plugin.local_readassist.app_player' | translate }}</p>
+            <p>{{ 'plugin.local_readassist.app_playerhelp' | translate }}</p>
+        </ion-toggle>
+    </ion-item>
+    <ion-item-divider>
+        <ion-label><h2>{{ 'plugin.local_readassist.app_display' | translate }}</h2></ion-label>
+    </ion-item-divider>
+    <ion-item class="ion-text-wrap">
+        <ion-toggle [(ngModel)]="spacing" (ionChange)="saveSetting('spacing', spacing)" justify="space-between">
+            <p class="item-heading">{{ 'plugin.local_readassist.app_spacing' | translate }}</p>
+        </ion-toggle>
+    </ion-item>
+    <ion-item class="ion-text-wrap">
+        <ion-select [(ngModel)]="tint" (ionChange)="saveSetting('tint', tint)" interface="action-sheet"
+                [label]="'plugin.local_readassist.app_tint' | translate">
+            <%#tints%>
+            <ion-select-option value="<%name%>"><%label%></ion-select-option>
+            <%/tints%>
+        </ion-select>
+    </ion-item>
+</ion-list>
+<p class="ion-padding">{{ 'plugin.local_readassist.app_offline' | translate }}</p>

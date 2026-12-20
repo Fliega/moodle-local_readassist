@@ -21,6 +21,7 @@ namespace local_readassist\output;
 use context;
 use context_system;
 use html_writer;
+use local_readassist\local\page_reader;
 use local_readassist\local\pronunciation;
 use local_readassist\policy\resolver;
 use moodle_page;
@@ -46,12 +47,12 @@ final class toolbar implements renderable, templatable {
 
     /** @var string[] Strings the toolbar fills in while it runs. */
     private const JS_STRINGS = [
-        'badge_examsafe', 'badge_nogo', 'badge_seb', 'baseform', 'card_add', 'card_added', 'card_remove', 'card_saved',
-        'cornell_cues', 'cornell_date', 'cornell_notes', 'cornell_source', 'cornell_summary', 'dict_error',
-        'dict_loading', 'dict_notfound', 'dict_slow', 'dict_speak', 'effective', 'exported', 'finished', 'link',
-        'nogohint', 'nosentences', 'nospeech', 'novoice', 'pause', 'play', 'point', 'policy_ceiling', 'policy_failed',
-        'policy_saved', 'position', 'readtime', 'ready', 'rsvp_position', 'rsvp_start', 'site', 'speed', 'synonyms',
-        'voice', 'voicedefault', 'voiceonline', 'wpm',
+        'badge_examsafe', 'badge_nogo', 'badge_seb', 'baseform', 'book_continue', 'book_next', 'book_stay', 'card_add',
+        'card_added', 'card_remove', 'card_saved', 'cornell_cues', 'cornell_date', 'cornell_notes', 'cornell_source',
+        'cornell_summary', 'dict_error', 'dict_loading', 'dict_notfound', 'dict_slow', 'dict_speak', 'effective',
+        'exported', 'finished', 'link', 'nogohint', 'nosentences', 'nospeech', 'novoice', 'pause', 'play', 'point',
+        'policy_ceiling', 'policy_failed', 'policy_saved', 'position', 'quiz_listen', 'quiz_stop', 'readtime', 'ready',
+        'rsvp_position', 'rsvp_start', 'site', 'speed', 'synonyms', 'voice', 'voicedefault', 'voiceonline', 'wpm',
     ];
 
     /** @var string[] Colour tints of the reading display, as named in the toolbar styles. */
@@ -66,6 +67,7 @@ final class toolbar implements renderable, templatable {
      * @param context $context Page context.
      * @param array $policy Policy resolved for the page.
      * @param context|null $target Context whose policy the user may change from the toolbar, if any.
+     * @param array $reader Reader of the page, such as quiz or book, from page_reader::for_page().
      */
     public function __construct(
         /** @var context Page context. */
@@ -73,7 +75,9 @@ final class toolbar implements renderable, templatable {
         /** @var array Policy resolved for the page. */
         private array $policy,
         /** @var context|null Context whose policy the user may change from the toolbar. */
-        private ?context $target = null
+        private ?context $target = null,
+        /** @var array Reader of the page, such as quiz or book, from page_reader::for_page(). */
+        private array $reader = []
     ) {
         $this->id = html_writer::random_id('local_readassist_');
     }
@@ -115,7 +119,7 @@ final class toolbar implements renderable, templatable {
         if (!$policy['enabled'] && $target === null) {
             return null;
         }
-        return new self($context, $policy, $target);
+        return new self($context, $policy, $target, $policy['enabled'] ? page_reader::for_page($page) : []);
     }
 
     /**
@@ -181,6 +185,7 @@ final class toolbar implements renderable, templatable {
             'userkey' => self::user_key(),
             'coursename' => $this->course_name(),
             'fontsurl' => (new moodle_url('/local/readassist/fonts'))->out(false),
+            'reader' => $this->reader ?: null,
             'strings' => $strings,
         ];
     }
