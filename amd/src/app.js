@@ -931,28 +931,52 @@ class Toolbar {
         }
         const range = selection.getRangeAt(0);
         const text = selection.toString().replace(/\s+/g, ' ').trim();
-        const study = this.study.allowed();
         let container = range.commonAncestorContainer;
         if (container.nodeType !== Node.ELEMENT_NODE) {
             container = container.parentElement;
         }
-        const features = this.features();
-        const canlisten = features.tts && text.length <= MAX_SELECTION;
-        const candefine = features.dictionary && LOOKUP_TEXT.test(text);
-        const canspeedread = study.study && text.length <= MAX_SELECTION && /\s/.test(text);
-        const cancard = study.cards && LOOKUP_TEXT.test(text);
+        const actions = this.selectionActions(text);
+        const offered = Object.values(actions).some(Boolean);
         if (!text || !container || this.host.contains(container) || container.closest('[data-readassist-ignore]')
-                || isEditable(container) || (!canlisten && !candefine && !canspeedread && !cancard)) {
+                || isEditable(container) || !offered) {
             bar.hidden = true;
             return;
         }
         this.selection = {range: range.cloneRange(), text};
-        this.el.listen.hidden = !canlisten;
-        this.el.define.hidden = !candefine;
-        this.el.speedread.hidden = !canspeedread;
-        this.el.addcard.hidden = !cancard;
+        Object.keys(actions).forEach((name) => {
+            this.el[name].hidden = !actions[name];
+        });
         bar.hidden = false;
-        const rect = range.getBoundingClientRect();
+        this.placeSelectionBar(range.getBoundingClientRect());
+    }
+
+    /**
+     * Returns which selection bar buttons apply to a selected text.
+     *
+     * @param {string} text Selected text, with spaces collapsed.
+     * @returns {{listen: boolean, define: boolean, speedread: boolean, addcard: boolean}}
+     */
+    selectionActions(text) {
+        const features = this.features();
+        const study = this.study.allowed();
+        const short = text.length <= MAX_SELECTION;
+        const word = LOOKUP_TEXT.test(text);
+        return {
+            listen: features.tts && short,
+            define: features.dictionary && word,
+            speedread: study.study && short && /\s/.test(text),
+            addcard: study.cards && word,
+        };
+    }
+
+    /**
+     * Places the selection bar above the selection, or below it near the top of the screen.
+     *
+     * @param {DOMRect} rect Where the selection is.
+     * @returns {void}
+     */
+    placeSelectionBar(rect) {
+        const bar = this.el.selbar;
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
         let top = rect.top - height - 8;
