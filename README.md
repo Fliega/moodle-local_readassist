@@ -11,9 +11,9 @@ dictionary packs stored on your own server, and nothing a learner reads or looks
 Teachers and administrators decide where ReadAssist may be used: Full Study, Exam-Safe (read aloud only, as an
 accessibility aid during exams) or No-Go, for the whole site, a course category, a course or a single quiz.
 
-> **Status: alpha (0.1.0).** This release contains the policy engine, the policy settings in course, activity and
-> category settings, and the control centre. The reading toolbar, the dictionary and the study tools follow in the
-> next releases. Not for production use yet.
+> **Status: alpha (0.2.0).** This release contains the policy engine, the policy settings in course, activity and
+> category settings, the control centre and the dictionary packs. The reading toolbar, the dictionary popover and the
+> study tools follow in the next releases. Not for production use yet.
 
 ## Features in this release
 
@@ -30,6 +30,11 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
   with the next recommended step, every category, course and activity policy on one page, the site policy, site
   pronunciation rules, and the installed dictionary packs.
 - **Pronunciation rules:** words or patterns that read aloud says differently, for one language or all of them.
+- **Dictionary packs built on your server:** pick a language and Moodle downloads the open Wiktionary data published
+  by [kaikki.org](https://kaikki.org/) and builds a compact SQLite pack in the background: definitions, examples,
+  IPA, syllables, synonyms, and inflected forms that lead to their base form (studying to study). No pack host,
+  account or API key. Servers without internet access upload the source file or copy it into the import folder.
+  Installed packs are rebuilt every month so they follow Wiktionary.
 
 ## Requirements
 
@@ -52,7 +57,7 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 | Course settings > ReadAssist | Mode and feature locks for the course |
 | Activity settings > ReadAssist | Mode and feature locks for one activity, for example a quiz |
 | Control centre > Pronunciation | Site pronunciation rules |
-| Control centre > Dictionary packs | Packs found in `$CFG->dataroot/readassist/dict/` |
+| Control centre > Dictionary packs | Install, rebuild and delete packs, build from your own URL or file, catalogue URL, monthly updates |
 
 ## Capabilities
 
@@ -70,8 +75,25 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 | `local_readassist_pron` | Pronunciation rules of the site or a course |
 | `local_readassist_stats` | Anonymous daily usage totals per course, with no user ids |
 
-Dictionary packs are files in `$CFG->dataroot/readassist/dict/`, outside the database. Uninstalling the plugin
-removes them.
+Dictionary packs are files in `$CFG->dataroot/readassist/dict/`, outside the database. Source files wait in
+`$CFG->dataroot/readassist/import/`. Uninstalling the plugin removes both folders.
+
+## Dictionary packs
+
+1. Open Control centre > Dictionary packs and click **Install** next to a language. The next cron run downloads the
+   source and builds the pack; the tab shows the progress. Simple English builds in a few minutes; the full English
+   Wiktionary download is about 3 GB and takes a few hours.
+2. The list of sources is `dictionaries.json` in this plugin. A newer copy is read once a day from the catalogue URL
+   (by default this repository), so new sources appear without a plugin upgrade. Clear the URL to use only the
+   bundled list.
+3. **Build from your own source** takes any JSON Lines file made by
+   [wiktextract](https://github.com/tatuylonen/wiktextract), gzip compressed or not, from a URL, an upload, or a file
+   copied into the import folder (for files over the upload limit and servers without internet access).
+4. The PHP `sqlite3` and `zlib` extensions are needed. Downloads follow the site HTTP security settings and need
+   about three times the download size in free disk space while the pack is built.
+
+Dictionary data comes from Wiktionary and is available under CC BY-SA 4.0 and the GFDL. Each pack keeps the name and
+address of its source.
 
 ## Privacy
 
@@ -81,7 +103,7 @@ exports.
 
 ## Roadmap
 
-- Offline dictionary: SQLite lookup engine, dictionary pack sync and upload, monthly pack updates
+- Dictionary web service, lifecycle events and usage totals
 - Reading toolbar: read aloud with word highlighting that does not change the page, voice ranking, pronunciation
   rules applied in speech
 - Study tools: key takeaways, bionic reading, speed reading, focus sounds, Anki and Cornell notes exports

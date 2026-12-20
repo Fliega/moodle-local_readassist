@@ -26,8 +26,13 @@
 require_once(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
+use core\output\notification;
+use local_readassist\form\pack_settings_form;
+use local_readassist\form\pack_source_form;
 use local_readassist\form\policy_form;
 use local_readassist\form\pron_rule_form;
+use local_readassist\local\pack_catalog;
+use local_readassist\local\pack_manager;
 use local_readassist\local\policy_elements;
 use local_readassist\local\pronunciation;
 use local_readassist\output\cockpit;
@@ -56,7 +61,7 @@ if ($tab === 'policy') {
             cockpit::url('policy'),
             get_string('policysaved', 'local_readassist'),
             null,
-            \core\output\notification::NOTIFY_SUCCESS
+            notification::NOTIFY_SUCCESS
         );
     }
     $body = html_writer::tag('p', get_string('sitepolicyintro', 'local_readassist'), ['class' => 'text-body-secondary'])
@@ -76,7 +81,7 @@ if ($tab === 'policy') {
             cockpit::url('pronunciation'),
             get_string('pronsaved', 'local_readassist'),
             null,
-            \core\output\notification::NOTIFY_SUCCESS
+            notification::NOTIFY_SUCCESS
         );
     }
     $body = $OUTPUT->heading(get_string($id ? 'pronedit' : 'pronadd', 'local_readassist'), 3) . $form->render();
@@ -90,7 +95,7 @@ if ($tab === 'policy') {
             cockpit::url('pronunciation'),
             get_string('prondeleted', 'local_readassist'),
             null,
-            \core\output\notification::NOTIFY_SUCCESS
+            notification::NOTIFY_SUCCESS
         );
     }
     $body = $OUTPUT->confirm(
@@ -100,8 +105,51 @@ if ($tab === 'policy') {
     );
 } else if ($tab === 'pronunciation') {
     $body = cockpit::pronunciation_rules();
+} else if ($tab === 'packs' && $action === 'deletepack') {
+    $lang = required_param('lang', PARAM_ALPHANUMEXT);
+    if (optional_param('confirm', 0, PARAM_BOOL)) {
+        require_sesskey();
+        pack_manager::delete_pack($lang);
+        redirect(cockpit::url('packs'), get_string('packdeleted', 'local_readassist'), null, notification::NOTIFY_SUCCESS);
+    }
+    $body = $OUTPUT->confirm(
+        get_string('packdeleteconfirm', 'local_readassist', s($lang)),
+        cockpit::url('packs', ['action' => 'deletepack', 'lang' => $lang, 'confirm' => 1, 'sesskey' => sesskey()]),
+        cockpit::url('packs')
+    );
+} else if ($tab === 'packs' && in_array($action, ['install', 'rebuild'], true)) {
+    require_sesskey();
+    try {
+        if ($action === 'install') {
+            pack_manager::queue_catalog(required_param('source', PARAM_ALPHANUMEXT));
+        } else if (!pack_manager::queue_rebuild(required_param('lang', PARAM_ALPHANUMEXT))) {
+            throw new moodle_exception('packnorebuild', 'local_readassist');
+        }
+    } catch (moodle_exception $e) {
+        redirect(cockpit::url('packs'), $e->getMessage(), null, notification::NOTIFY_ERROR);
+    }
+    redirect(cockpit::url('packs'), get_string('packqueued', 'local_readassist'), null, notification::NOTIFY_SUCCESS);
 } else if ($tab === 'packs') {
-    $body = cockpit::packs();
+    $settingsform = new pack_settings_form(cockpit::url('packs', ['action' => 'settings']));
+    $settingsform->set_data([
+        'manifesturl' => pack_catalog::get_manifest_url(),
+        'autosync' => (int)pack_catalog::is_autosync_enabled(),
+    ]);
+    if ($action === 'settings' && ($data = $settingsform->get_data())) {
+        pack_catalog::save_settings((string)$data->manifesturl, !empty($data->autosync));
+        redirect(cockpit::url('packs'), get_string('changessaved'), null, notification::NOTIFY_SUCCESS);
+    }
+
+    $sourceform = new pack_source_form(cockpit::url('packs', ['action' => 'build']));
+    if ($action === 'build' && ($data = $sourceform->get_data())) {
+        try {
+            pack_manager::queue_from_form($data, (int)$USER->id);
+        } catch (moodle_exception $e) {
+            redirect(cockpit::url('packs'), $e->getMessage(), null, notification::NOTIFY_ERROR);
+        }
+        redirect(cockpit::url('packs'), get_string('packqueued', 'local_readassist'), null, notification::NOTIFY_SUCCESS);
+    }
+    $body = cockpit::packs($settingsform->render(), $sourceform->render());
 } else {
     $body = cockpit::overview();
 }

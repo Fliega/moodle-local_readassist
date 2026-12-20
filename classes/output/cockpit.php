@@ -22,7 +22,10 @@ use context;
 use context_system;
 use html_table;
 use html_writer;
+use local_readassist\local\pack_catalog;
+use local_readassist\local\pack_manager;
 use local_readassist\local\pronunciation;
+use local_readassist\local\sqlite_dict;
 use local_readassist\policy\resolver;
 use moodle_url;
 use pix_icon;
@@ -134,7 +137,7 @@ final class cockpit {
         if (!$site->enabled) {
             return get_string('next_enable', 'local_readassist');
         }
-        if (!class_exists('\SQLite3')) {
+        if (!sqlite_dict::is_supported()) {
             return get_string('next_sqlite', 'local_readassist');
         }
         if (!$packs) {
@@ -269,45 +272,229 @@ final class cockpit {
     }
 
     /**
-     * Renders the installed dictionary packs.
+     * Renders the dictionary packs tab.
      *
+     * @param string $settingsform Rendered catalogue and update settings form.
+     * @param string $sourceform Rendered form to build from a URL, an upload or a dropped file.
      * @return string HTML.
      */
-    public static function packs(): string {
-        $languages = get_string_manager()->get_list_of_languages();
-        $packs = resolver::get_installed_dictionaries();
-
+    public static function packs(string $settingsform, string $sourceform): string {
         $out = html_writer::tag('p', get_string('packsintro', 'local_readassist'), ['class' => 'text-body-secondary']);
-        if (!class_exists('\SQLite3')) {
+        if (!sqlite_dict::is_supported()) {
             $out .= html_writer::div(get_string('packsnosqlite', 'local_readassist'), 'alert alert-warning');
         }
-        $out .= html_writer::tag('p', get_string(
+        $out .= self::disclosure(get_string('packsettings', 'local_readassist'), $settingsform);
+
+        $out .= html_writer::tag('h3', get_string('packsinstalled', 'local_readassist'), ['class' => 'h5 mt-4']);
+        $out .= self::installed_packs();
+
+        $out .= html_writer::tag('h3', get_string('packscatalog', 'local_readassist'), ['class' => 'h5 mt-4']);
+        $out .= html_writer::tag('p', get_string('packscatalogintro', 'local_readassist'), ['class' => 'text-body-secondary']);
+        $out .= self::catalog();
+
+        $out .= self::disclosure(
+            get_string('packsownsource', 'local_readassist'),
+            html_writer::tag('p', get_string('packsownsourceintro', 'local_readassist', html_writer::tag(
+                'code',
+                s(pack_manager::get_import_dir())
+            )), ['class' => 'text-body-secondary']) . $sourceform
+        );
+        return $out . html_writer::tag('p', get_string(
             'packsfolder',
             'local_readassist',
             html_writer::tag('code', s(resolver::get_dictionary_dir()))
-        ));
+        ), ['class' => 'text-body-secondary small mt-3']);
+    }
 
-        if (!$packs) {
-            return $out . html_writer::tag('p', get_string('packsnone', 'local_readassist'), ['class' => 'text-body-secondary']);
+    /**
+     * Renders a collapsible section.
+     *
+     * @param string $title Summary line.
+     * @param string $content HTML shown when open.
+     * @return string HTML.
+     */
+    private static function disclosure(string $title, string $content): string {
+        return html_writer::tag(
+            'details',
+            html_writer::tag('summary', s($title), ['class' => 'fw-bold'])
+                . html_writer::div($content, 'pt-3'),
+            ['class' => 'border border-secondary-subtle rounded p-3 my-3 bg-body-tertiary']
+        );
+    }
+
+    /**
+     * Renders the installed packs, and the languages with a build under way or failed.
+     *
+     * @return string HTML.
+     */
+    private static function installed_packs(): string {
+        $installed = resolver::get_installed_dictionaries();
+        $langs = array_unique(array_merge(array_keys($installed), self::languages_with_status()));
+        sort($langs);
+        if (!$langs) {
+            return html_writer::tag('p', get_string('packsnone', 'local_readassist'), ['class' => 'text-body-secondary']);
         }
 
         $table = new html_table();
         $table->attributes['class'] = 'generaltable table-sm';
         $table->head = [
             get_string('language'),
-            get_string('packcode', 'local_readassist'),
+            get_string('packsourcename', 'local_readassist'),
+            get_string('packentries', 'local_readassist'),
             get_string('size'),
-            get_string('lastmodified'),
+            get_string('packbuilt', 'local_readassist'),
+            get_string('status', 'local_readassist'),
+            get_string('actions'),
         ];
-        foreach ($packs as $pack) {
-            $primary = explode('_', $pack->lang)[0];
+        foreach ($langs as $lang) {
+            $pack = $installed[$lang] ?? null;
+            $meta = $pack ? sqlite_dict::info($lang) : [];
             $table->data[] = [
-                s($languages[$primary] ?? $pack->lang),
-                html_writer::tag('code', s($pack->lang)),
-                display_size($pack->size),
-                userdate($pack->timemodified, get_string('strftimedatetimeshort', 'langconfig')),
+                s(self::language_name($lang)) . ' ' . html_writer::tag('code', s($lang)),
+                s($meta['sourcename'] ?? pack_manager::get_status($lang)->source ?? '-'),
+                isset($meta['entries']) ? format_float((float)$meta['entries'], 0) : '-',
+                $pack ? display_size($pack->size) : '-',
+                isset($meta['built']) ? userdate((int)$meta['built'], get_string('strftimedatetimeshort', 'langconfig')) : '-',
+                self::status_badge($lang, (bool)$pack),
+                $pack && !pack_manager::is_busy($lang) ? self::pack_actions($lang, !empty($meta['sourceurl'])) : '',
             ];
         }
-        return $out . html_writer::table($table);
+        return html_writer::table($table);
+    }
+
+    /**
+     * Renders the Rebuild and Delete buttons of an installed pack.
+     *
+     * @param string $lang Language code of the pack.
+     * @param bool $rebuildable Whether the pack was built from a URL and can be rebuilt.
+     * @return string HTML.
+     */
+    private static function pack_actions(string $lang, bool $rebuildable): string {
+        global $OUTPUT;
+        $actions = '';
+        if ($rebuildable) {
+            $actions .= $OUTPUT->single_button(
+                self::url('packs', ['action' => 'rebuild', 'lang' => $lang]),
+                get_string('packrebuild', 'local_readassist'),
+                'post',
+                ['type' => 'secondary']
+            );
+        }
+        $actions .= $OUTPUT->single_button(
+            self::url('packs', ['action' => 'deletepack', 'lang' => $lang]),
+            get_string('delete'),
+            'get',
+            ['type' => 'danger']
+        );
+        return html_writer::div($actions, 'd-flex flex-wrap gap-2');
+    }
+
+    /**
+     * Renders the catalogue of sources with their Install buttons.
+     *
+     * @return string HTML.
+     */
+    private static function catalog(): string {
+        global $OUTPUT;
+
+        $catalog = pack_catalog::get_catalog();
+        if (!$catalog) {
+            return html_writer::tag('p', get_string('packscatalogempty', 'local_readassist'), ['class' => 'text-body-secondary']);
+        }
+        $installed = resolver::get_installed_dictionaries();
+
+        $table = new html_table();
+        $table->attributes['class'] = 'generaltable table-sm';
+        $table->head = [
+            get_string('language'),
+            get_string('packedition', 'local_readassist'),
+            get_string('packsourcesize', 'local_readassist'),
+            get_string('actions'),
+        ];
+        foreach ($catalog as $source) {
+            $name = html_writer::tag('strong', s($source->name)) . ' ' . html_writer::tag('code', s($source->lang));
+            if ($source->note !== '') {
+                $name .= html_writer::div(s($source->note), 'small text-body-secondary');
+            }
+            if (pack_manager::is_busy($source->lang)) {
+                $action = self::status_badge($source->lang, isset($installed[$source->lang]));
+            } else {
+                $replaces = isset($installed[$source->lang]);
+                $action = $OUTPUT->single_button(
+                    self::url('packs', ['action' => 'install', 'source' => $source->id]),
+                    get_string($replaces ? 'packinstallreplace' : 'packinstall', 'local_readassist'),
+                    'post',
+                    ['type' => $replaces ? 'secondary' : 'primary']
+                );
+            }
+            $table->data[] = [
+                $name,
+                s($source->edition),
+                $source->sourcemb > 0 ? display_size($source->sourcemb * 1048576) : '-',
+                $action,
+            ];
+        }
+        return html_writer::table($table);
+    }
+
+    /**
+     * Renders the build status of a language as a badge.
+     *
+     * @param string $lang Language code of the pack.
+     * @param bool $installed Whether a pack of the language is installed.
+     * @return string HTML.
+     */
+    private static function status_badge(string $lang, bool $installed): string {
+        $status = pack_manager::get_status($lang);
+        $state = $status->state ?? pack_manager::STATE_DONE;
+        $running = [pack_manager::STATE_QUEUED, pack_manager::STATE_DOWNLOADING, pack_manager::STATE_BUILDING];
+        if (in_array($state, $running, true) && !pack_manager::is_busy($lang)) {
+            $state = 'stalled';
+        }
+        $variants = [
+            pack_manager::STATE_QUEUED => 'info',
+            pack_manager::STATE_DOWNLOADING => 'info',
+            pack_manager::STATE_BUILDING => 'info',
+            pack_manager::STATE_FAILED => 'danger',
+            'stalled' => 'warning',
+        ];
+        if (!isset($variants[$state])) {
+            return $installed ? html_writer::span(get_string('packready', 'local_readassist'), 'badge text-bg-success') : '-';
+        }
+        $a = (object)[
+            'progress' => format_float((float)($status->progress ?? 0), 0),
+            'message' => s($status->message ?? ''),
+        ];
+        $badge = html_writer::span(get_string('packstate_' . $state, 'local_readassist', $a), 'badge text-bg-' . $variants[$state]);
+        if ($state === pack_manager::STATE_FAILED && $a->message !== '') {
+            $badge .= html_writer::div($a->message, 'small text-danger mt-1');
+        }
+        return $badge;
+    }
+
+    /**
+     * Returns the languages that have a recorded build status.
+     *
+     * @return string[] Language codes.
+     */
+    private static function languages_with_status(): array {
+        $langs = [];
+        foreach (array_keys((array)get_config('local_readassist')) as $name) {
+            if (str_starts_with($name, 'packstatus_')) {
+                $langs[] = substr($name, strlen('packstatus_'));
+            }
+        }
+        return $langs;
+    }
+
+    /**
+     * Returns the name of a language.
+     *
+     * @param string $lang Language code such as de or pt_br.
+     * @return string
+     */
+    private static function language_name(string $lang): string {
+        $languages = get_string_manager()->get_list_of_languages();
+        return $languages[$lang] ?? $languages[explode('_', $lang)[0]] ?? $lang;
     }
 }
