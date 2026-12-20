@@ -1,0 +1,176 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_readassist/compliance_report
+
+    Accessibility conformance report (VPAT 2.5, WCAG edition) with the site checks.
+
+    Used on the compliance page of the control centre and inside the downloadable report.
+
+    Context variables required for this template:
+    * productname - Plugin name.
+    * release - Plugin release.
+    * build - Plugin build.
+    * moodlerelease - Moodle release of the site.
+    * sitename - Site name.
+    * reportdate - Formatted date of the report.
+    * summary - Count of criteria per conformance level.
+    * terms - Conformance levels and what they mean.
+    * levels - Tables of criteria, level A then AA, each with level, title and rows.
+    * checks - Site checks.
+    * datarows - Data inventory.
+    * standalone - Whether the report is rendered as a document of its own.
+    * downloadurl - Address of the download, on the page only.
+
+    Example context (json):
+    {
+        "productname": "ReadAssist",
+        "release": "0.7.0",
+        "build": "2026122006",
+        "moodlerelease": "4.5.8 (Build: 20261201)",
+        "sitename": "Example University",
+        "reportdate": "20 December 2026",
+        "summary": [{"conformance": "supports", "label": "Supports", "count": 40}],
+        "terms": [{"term": "Supports", "definition": "Meets the criterion."}],
+        "levels": [{"level": "a", "title": "Table 1: Success criteria, level A", "rows": [
+            {"number": "1.1.1", "name": "Non-text Content", "conformance": "supports", "conformancelabel": "Supports",
+            "remarks": "Icon buttons have names.", "partial": false, "notapplicable": false},
+            {"number": "2.1.1", "name": "Keyboard", "conformance": "partial", "conformancelabel": "Partially Supports",
+            "remarks": "Selection tools need caret browsing.", "partial": true, "notapplicable": false}]}],
+        "checks": [{"name": "ReadAssist on the site", "status": "ok", "statuslabel": "As recommended",
+            "variant": "success", "detail": "ReadAssist is on."}],
+        "datarows": [{"place": "Table local_readassist_policy", "contents": "Modes and locks. No user ids."}],
+        "standalone": false,
+        "downloadurl": "https://example.com/local/readassist/admin/compliance.php?download=1"
+    }
+}}
+<div class="local-readassist-compliance" data-region="local_readassist-compliance">
+    {{^standalone}}
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+        <p class="text-body-secondary mb-0 flex-grow-1">{{#str}}compliance_intro, local_readassist{{/str}}</p>
+        <a class="btn btn-primary" href="{{downloadurl}}">{{#str}}compliance_download, local_readassist{{/str}}</a>
+    </div>
+    {{/standalone}}
+
+    <h2 class="h4 mt-4" id="readassist-compliance-checks">{{#str}}compliance_checks, local_readassist{{/str}}</h2>
+    <p class="text-body-secondary">{{#str}}compliance_checks_desc, local_readassist, {{sitename}}{{/str}}</p>
+    <ul class="list-unstyled mb-4" aria-labelledby="readassist-compliance-checks">
+        {{#checks}}
+        <li class="d-flex flex-wrap align-items-baseline gap-2 py-2 border-bottom border-secondary-subtle">
+            <span class="badge rounded-pill text-bg-{{variant}} readassist-check-{{status}}">{{statuslabel}}</span>
+            <strong>{{name}}</strong>
+            <span class="text-body-secondary w-100">{{detail}}</span>
+        </li>
+        {{/checks}}
+    </ul>
+
+    <h2 class="h4 mt-4" id="readassist-compliance-report">{{#str}}compliance_title, local_readassist{{/str}}</h2>
+    <table class="generaltable table-sm" aria-labelledby="readassist-compliance-report">
+        <tbody>
+            <tr>
+                <th scope="row">{{#str}}compliance_product, local_readassist{{/str}}</th>
+                <td>{{productname}} {{release}} ({{build}})</td>
+            </tr>
+            <tr>
+                <th scope="row">{{#str}}compliance_date, local_readassist{{/str}}</th>
+                <td>{{reportdate}}</td>
+            </tr>
+            <tr>
+                <th scope="row">{{#str}}compliance_moodle, local_readassist{{/str}}</th>
+                <td>{{moodlerelease}}</td>
+            </tr>
+            <tr>
+                <th scope="row">{{#str}}compliance_description, local_readassist{{/str}}</th>
+                <td>{{#str}}compliance_description_desc, local_readassist{{/str}}</td>
+            </tr>
+            <tr>
+                <th scope="row">{{#str}}compliance_contact, local_readassist{{/str}}</th>
+                <td>{{#str}}compliance_contact_desc, local_readassist{{/str}}</td>
+            </tr>
+            <tr>
+                <th scope="row">{{#str}}compliance_evaluation, local_readassist{{/str}}</th>
+                <td>{{#str}}compliance_evaluation_desc, local_readassist{{/str}}</td>
+            </tr>
+            <tr>
+                <th scope="row">{{#str}}compliance_applicable, local_readassist{{/str}}</th>
+                <td>{{#str}}compliance_applicable_desc, local_readassist{{/str}}</td>
+            </tr>
+        </tbody>
+    </table>
+    <p class="small text-body-secondary">{{#str}}compliance_disclaimer, local_readassist{{/str}}</p>
+
+    <h3 class="h5 mt-4">{{#str}}compliance_summary, local_readassist{{/str}}</h3>
+    <ul class="list-inline mb-3">
+        {{#summary}}
+        <li class="list-inline-item"><span class="badge rounded-pill text-bg-secondary fw-normal px-3 py-2">{{label}}: <strong>{{count}}</strong></span></li>
+        {{/summary}}
+    </ul>
+
+    <h3 class="h5 mt-4">{{#str}}compliance_terms, local_readassist{{/str}}</h3>
+    <dl class="row">
+        {{#terms}}
+        <dt class="col-sm-3">{{term}}</dt>
+        <dd class="col-sm-9">{{definition}}</dd>
+        {{/terms}}
+    </dl>
+
+    {{#levels}}
+    <h3 class="h5 mt-4" id="readassist-compliance-{{level}}">{{title}}</h3>
+    <div class="table-responsive">
+        <table class="generaltable table-sm readassist-criteria" aria-labelledby="readassist-compliance-{{level}}">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}compliance_criterion, local_readassist{{/str}}</th>
+                    <th scope="col">{{#str}}conformancelevel, local_readassist{{/str}}</th>
+                    <th scope="col">{{#str}}compliance_remarks, local_readassist{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr data-criterion="{{number}}">
+                    <th scope="row">{{number}} {{name}}</th>
+                    <td class="text-nowrap">{{#partial}}<span class="badge text-bg-warning">{{conformancelabel}}</span>{{/partial}}{{^partial}}{{conformancelabel}}{{/partial}}</td>
+                    <td>{{remarks}}</td>
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    {{/levels}}
+
+    <h3 class="h5 mt-4">{{#str}}compliance_aaa, local_readassist{{/str}}</h3>
+    <p>{{#str}}compliance_aaa_desc, local_readassist{{/str}}</p>
+
+    <h2 class="h4 mt-4" id="readassist-compliance-data">{{#str}}compliance_data, local_readassist{{/str}}</h2>
+    <p>{{#str}}compliance_data_desc, local_readassist{{/str}}</p>
+    <table class="generaltable table-sm" aria-labelledby="readassist-compliance-data">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}dataplace, local_readassist{{/str}}</th>
+                <th scope="col">{{#str}}datacontents, local_readassist{{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#datarows}}
+            <tr>
+                <td>{{place}}</td>
+                <td>{{contents}}</td>
+            </tr>
+            {{/datarows}}
+        </tbody>
+    </table>
+</div>

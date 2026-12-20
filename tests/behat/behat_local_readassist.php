@@ -1,0 +1,301 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+// NOTE: no MOODLE_INTERNAL test here, this file may be required by behat before including /config.php.
+
+require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
+
+use Behat\Mink\Exception\ExpectationException;
+
+/**
+ * Steps for the ReadAssist toolbar, which lives in a shadow root that Mink selectors do not reach.
+ *
+ * Speech is replaced by a stand-in that ends each sentence at once and records what it was asked to say, so
+ * scenarios run the same with or without voices on the test machine.
+ *
+ * @package    local_readassist
+ * @author     Fliega
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class behat_local_readassist extends behat_base {
+    /** @var string Script that returns the shadow root of the toolbar, or null. */
+    private const ROOT = "(document.querySelector('.local-readassist-host') || {}).shadowRoot";
+
+    /**
+     * Replaces the speech of the browser with a stand-in on the current page.
+     *
+     * Each sentence ends 50 ms after it starts. What was said is kept in sessionStorage, so it survives page changes
+     * such as the next Book chapter, where the stand-in is installed again by this step or by the next.
+     *
+     * @Given /^ReadAssist speech is simulated$/
+     */
+    public function readassist_speech_is_simulated(): void {
+        $this->execute_script(<<<'JS'
+(function() {
+    if (window.__readassistSpeech) {
+        return;
+    }
+    const real = window.speechSynthesis;
+    const voices = [{name: 'Simulated', lang: 'en-GB', voiceURI: 'simulated-en', localService: true, default: true}];
+    let current = null;
+    const stub = {
+        speaking: false, paused: false, pending: false,
+        getVoices: () => voices,
+        speak(utterance) {
+            const said = JSON.parse(sessionStorage.getItem('readassist_said') || '[]');
+            said.push(utterance.text);
+            sessionStorage.setItem('readassist_said', JSON.stringify(said));
+            current = utterance;
+            stub.speaking = true;
+            setTimeout(() => {
+                if (current === utterance) {
+                    current = null;
+                    stub.speaking = false;
+                    if (utterance.onend) {
+                        utterance.onend({});
+                    }
+                }
+            }, 50);
+        },
+        cancel() {
+            current = null;
+            stub.speaking = false;
+        },
+        pause() {
+            stub.paused = true;
+        },
+        resume() {
+            stub.paused = false;
+        },
+        addEventListener() {
+            return undefined;
+        },
+    };
+    // The real utterance only takes real voices, so it is replaced as well.
+    const Utterance = function(text) {
+        this.text = text;
+    };
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {value: Utterance, configurable: true, writable: true});
+    Object.defineProperty(window, 'speechSynthesis', {value: stub, configurable: true});
+    window.__readassistSpeech = true;
+    if (real && typeof real.dispatchEvent === 'function') {
+        real.dispatchEvent(new Event('voiceschanged'));
+    }
+})();
+JS
+        );
+    }
+
+    /**
+     * Opens the toolbar if it is folded. The browser remembers the last state, also across users.
+     *
+     * @When /^I open the ReadAssist toolbar$/
+     */
+    public function i_open_the_readassist_toolbar(): void {
+        $this->spin(function (): bool {
+            $open = $this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                if (!root) {
+                    return false;
+                }
+                const launcher = root.querySelector('[data-ra=\"launcher\"]');
+                if (launcher && launcher.getClientRects().length) {
+                    launcher.click();
+                }
+                return root.querySelector('[data-ra=\"capsule\"]').getClientRects().length > 0;
+            })()");
+            if (!$open) {
+                throw new ExpectationException('The ReadAssist toolbar does not open', $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Presses a Listen button of the quiz reader, after scrolling it to the middle of the window.
+     *
+     * The folded toolbar sits in a lower corner of the window and may cover a button there.
+     *
+     * @When /^I press the ReadAssist quiz button "(?P<label_string>(?:[^"]|\\")*)"$/
+     * @param string $label Text of the button, for example Listen to question 2.
+     */
+    public function i_press_the_readassist_quiz_button(string $label): void {
+        $this->spin(function () use ($label): bool {
+            $found = $this->evaluate_script("(function() {
+                const buttons = Array.from(document.querySelectorAll('button.local-readassist-quiz'));
+                const button = buttons.find((item) => item.textContent.trim() === " . json_encode($label) . ");
+                if (!button) {
+                    return false;
+                }
+                button.scrollIntoView({block: 'center'});
+                button.click();
+                return true;
+            })()");
+            if (!$found) {
+                throw new ExpectationException("There is no ReadAssist quiz button \"$label\"", $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Presses a control of the toolbar by its data-ra name, for example launcher, play, studybtn or shield.
+     *
+     * @When /^I press the "(?P<name_string>(?:[^"]|\\")*)" ReadAssist control$/
+     * @param string $name Control name.
+     */
+    public function i_press_the_readassist_control(string $name): void {
+        $this->spin(function () use ($name): bool {
+            $found = $this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const el = root ? root.querySelector('[data-ra=\"' + " . json_encode($name) . " + '\"]') : null;
+                if (!el || !el.getClientRects().length || el.disabled) {
+                    return false;
+                }
+                el.click();
+                return true;
+            })()");
+            if (!$found) {
+                throw new ExpectationException("The ReadAssist control \"$name\" cannot be pressed", $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Picks a mode in the policy drawer of the toolbar by the start of its label.
+     *
+     * @When /^I choose the "(?P<mode_string>(?:[^"]|\\")*)" ReadAssist mode$/
+     * @param string $mode Label of the mode, for example Exam-Safe.
+     */
+    public function i_choose_the_readassist_mode(string $mode): void {
+        $this->spin(function () use ($mode): bool {
+            $found = $this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const labels = root ? Array.from(root.querySelectorAll('label.ra-mode')) : [];
+                const label = labels.find((item) => item.textContent.trim().startsWith(" . json_encode($mode) . "));
+                if (!label || !label.getClientRects().length) {
+                    return false;
+                }
+                label.click();
+                return true;
+            })()");
+            if (!$found) {
+                throw new ExpectationException("The ReadAssist mode \"$mode\" cannot be chosen", $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Checks whether a control of the toolbar is shown.
+     *
+     * @Then /^the "(?P<name_string>(?:[^"]|\\")*)" ReadAssist control should (?P<not>not )?be visible$/
+     * @param string $name Control name.
+     * @param string $not Empty, or "not " when the control should be hidden.
+     */
+    public function the_readassist_control_should_be_visible(string $name, string $not = ''): void {
+        $want = $not === '';
+        $this->spin(function () use ($name, $want): bool {
+            $visible = (bool)$this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const el = root ? root.querySelector('[data-ra=\"' + " . json_encode($name) . " + '\"]') : null;
+                return !!el && el.getClientRects().length > 0;
+            })()");
+            if ($visible !== $want) {
+                throw new ExpectationException(
+                    "The ReadAssist control \"$name\" is " . ($visible ? 'visible' : 'not visible'),
+                    $this->getSession()
+                );
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Checks the text of a control of the toolbar.
+     *
+     * @Then /^the "(?P<name_string>(?:[^"]|\\")*)" ReadAssist control should contain "(?P<text_string>(?:[^"]|\\")*)"$/
+     * @param string $name Control name.
+     * @param string $text Text the control should contain.
+     */
+    public function the_readassist_control_should_contain(string $name, string $text): void {
+        $this->spin(function () use ($name, $text): bool {
+            $content = (string)$this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const el = root ? root.querySelector('[data-ra=\"' + " . json_encode($name) . " + '\"]') : null;
+                return el ? el.textContent : '';
+            })()");
+            if (strpos($content, $text) === false) {
+                throw new ExpectationException(
+                    "The ReadAssist control \"$name\" shows \"$content\", not \"$text\"",
+                    $this->getSession()
+                );
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Checks that the toolbar is on the page, or not.
+     *
+     * @Then /^the ReadAssist toolbar should (?P<not>not )?be on the page$/
+     * @param string $not Empty, or "not " when the toolbar should be missing.
+     */
+    public function the_readassist_toolbar_should_be_on_the_page(string $not = ''): void {
+        $want = $not === '';
+        $present = (bool)$this->evaluate_script('!!document.querySelector(".local-readassist-host")');
+        if ($present !== $want) {
+            throw new ExpectationException(
+                'The ReadAssist toolbar is ' . ($present ? '' : 'not ') . 'on the page',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Checks that the simulated speech was asked to say a text.
+     *
+     * @Then /^ReadAssist should have said "(?P<text_string>(?:[^"]|\\")*)"$/
+     * @param string $text Text, or part of a sentence.
+     */
+    public function readassist_should_have_said(string $text): void {
+        $this->spin(function () use ($text): bool {
+            $said = (array)json_decode((string)$this->evaluate_script(
+                "sessionStorage.getItem('readassist_said') || '[]'"
+            ), true);
+            foreach ($said as $sentence) {
+                if (strpos((string)$sentence, $text) !== false) {
+                    return true;
+                }
+            }
+            throw new ExpectationException(
+                "ReadAssist did not say \"$text\". It said: " . implode(' | ', $said),
+                $this->getSession()
+            );
+        });
+    }
+
+    /**
+     * Forgets what the simulated speech said so far.
+     *
+     * @Given /^I clear what ReadAssist said$/
+     */
+    public function i_clear_what_readassist_said(): void {
+        $this->execute_script("sessionStorage.removeItem('readassist_said')");
+    }
+}

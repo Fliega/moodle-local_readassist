@@ -11,12 +11,14 @@ dictionary packs stored on your own server, and nothing a learner reads or looks
 Teachers and administrators decide where ReadAssist may be used: Full Study, Exam-Safe (read aloud only, as an
 accessibility aid during exams) or No-Go, for the whole site, a course category, a course or a single quiz.
 
-> **Status: alpha (0.6.0).** This release contains the policy engine, the control centre, the dictionary packs, the
-> web services, the reading toolbar with read aloud and the dictionary card, the study tools, quiz and Book readers,
-> Moodle App support, and backup and restore of policies. The accessibility conformance report follows in the next
-> release. Not for production use yet.
+> **Status: beta (0.7.0).** All planned features are in: the policy engine, the control centre, the dictionary
+> packs, the web services, the reading toolbar with read aloud and the dictionary card, the study tools, quiz and Book
+> readers, Moodle App support, backup and restore of policies, the accessibility conformance report and right-to-left
+> layout. Test it on a staging site before you use it in production.
 
-## Features in this release
+![The reading toolbar reading a course page](docs/screenshots/toolbar.png)
+
+## Features
 
 - **Reading toolbar on every page:** a compact capsule in the corner (Alt+K) reads the page aloud from the first
   sentence on screen (Alt+R), with sentence and word highlighting that does not change the page, a progress ring,
@@ -28,11 +30,15 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
   such as [12] skipped, web addresses read as "web link", English abbreviations read in full (Dr. Smith is Doctor,
   Oak Dr. is Drive), quoted speech read slightly higher. Text in another language is read with a voice for that
   language.
+![The dictionary card for a selected word](docs/screenshots/dictionary.png)
+
 - **Selection and dictionary:** select text to listen to it; double-click a word, or select it and choose Define, for
   the dictionary card with syllables, IPA, part of speech, definitions, examples, synonyms and a slow pronunciation.
 - **Study drawer:** the book button opens key points (the most informative sentences, picked in the browser with
   TF-IDF, each one a link back to its place in the page), an outline of the headings, flashcards, and the reading
   display. The drawer shows how long the page takes to read and to listen to.
+![The study drawer with the key points of the page](docs/screenshots/study.png)
+
 - **Reading display:** Atkinson Hyperlegible or OpenDyslexic, wider text spacing (WCAG 1.4.12) and seven colour
   tints over the page, for the content area only. Also on in Exam-Safe mode, as an accessibility aid.
 - **Bionic reading, speed reading and focus sound:** stronger first letters drawn without changing the page; a speed
@@ -61,6 +67,8 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 - **Policy where it applies:** teachers see a shield in the toolbar with the policy cascade of the page, change the
   mode and feature locks of the activity or course on the spot, and check the result in a student preview. On No-Go
   pages they still see the toolbar so they can undo it; students see nothing.
+![The policy drawer of a quiz, opened from the shield of the toolbar](docs/screenshots/policy.png)
+
 - **Four-tier policy cascade:** Site, Course category (every level), Course and Activity. The site policy is the
   starting point. Once a category, course or activity is Exam-Safe or No-Go, everything inside it can only be made
   stricter.
@@ -88,6 +96,13 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
   the Usage tab of the control centre. Counters are deleted after 400 days.
 - **Clean up on delete:** policies, pronunciation rules and counters go with the category, course or activity they
   belong to. Policy changes are logged.
+- **Accessibility conformance report:** the Compliance tab of the control centre shows a report in the VPAT 2.5
+  format (WCAG 2.2 edition) for the ReadAssist interface, every level A and AA criterion with remarks, next to the
+  settings of your site that matter for accessibility and data protection (online voices, the student role, Safe
+  Exam Browser lockdown, dictionary pack licences, counter retention). Download it as an HTML document for
+  procurement files.
+- **Right-to-left languages:** the toolbar, drawers and Moodle App player mirror for Arabic, Hebrew and other
+  right-to-left languages, and text in another direction than the page is shown in its own direction.
 
 ## Requirements
 
@@ -114,6 +129,7 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 | Course > More > ReadAssist pronunciation | Pronunciation rules of one course |
 | Control centre > Usage | Anonymous usage totals of the last 30 days |
 | Control centre > Dictionary packs | Install, rebuild and delete packs, build from your own URL or file, catalogue URL, monthly updates |
+| Control centre > Compliance | Accessibility conformance report and site checks, with download |
 
 ## Capabilities
 
@@ -172,10 +188,19 @@ Speech runs in the browser. By default only voices that run on the device are us
 leaves it. If the site turns on online voices (Control centre > Site policy), browsers may send the text being read to
 their maker's speech service, for example the Natural voices of Microsoft Edge.
 
+## Accessibility
+
+ReadAssist aims at WCAG 2.2 level AA. The Compliance tab of the control centre holds the full conformance report.
+Known gaps: Listen, Define and Add card start from a text selection, which keyboard users make with caret browsing
+(2.1.1), and the toolbar, fixed to a lower corner, can cover a focused page element behind it (2.4.11).
+
+![The compliance tab with the site checks](docs/screenshots/compliance.png)
+
 ## Roadmap
 
-- Accessibility conformance report and right-to-left layout
 - Speech inside the Android app, once its web view can speak
+- Keyboard command to look up the word at the reading position
+- Submission to the Moodle plugins directory
 
 ## Running the tests
 
@@ -183,6 +208,7 @@ From the Moodle root:
 
 ```bash
 vendor/bin/phpunit --testsuite local_readassist_testsuite
+vendor/bin/behat --config <behat dataroot>/behatrun/behat/behat.yml --tags=@local_readassist
 ```
 
 ## License

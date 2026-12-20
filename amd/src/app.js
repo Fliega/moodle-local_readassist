@@ -1056,6 +1056,7 @@ class Toolbar {
         this.el.selbar.hidden = true;
         this.returnFocus = document.activeElement;
         this.el.poptitle.textContent = word;
+        this.el.poptitle.removeAttribute('lang');
         this.el.popbody.replaceChildren(make('p', 'ra-msg', this.strings.dict_loading));
         this.el.popover.hidden = false;
         this.placePopover(range.getBoundingClientRect());
@@ -1138,8 +1139,10 @@ class Toolbar {
         }
         const entries = result.entries.slice(0, 3);
         const syllables = entries[0].syllables || [];
+        const textlang = toBcp47(result.lang || this.policy.lang);
         const title = this.el.poptitle;
         title.replaceChildren();
+        title.lang = textlang;
         if (syllables.length > 1) {
             syllables.forEach((syllable, index) => {
                 if (index) {
@@ -1156,7 +1159,7 @@ class Toolbar {
             meta.append(make('span', 'ra-msg', format(this.strings.baseform, result.headword)));
         }
         if (this.features().tts && this.policy.enabled) {
-            const speaklang = toBcp47(result.lang || this.policy.lang);
+            const speaklang = textlang;
             [[1, this.strings.dict_speak], [0.6, this.strings.dict_slow]].forEach(([rate, label]) => {
                 const button = make('button', 'ra-btn ra-chip', label);
                 button.type = 'button';
@@ -1178,6 +1181,8 @@ class Toolbar {
 
         entries.forEach((entry) => {
             const block = make('div', 'ra-entry');
+            block.lang = textlang;
+            block.dir = 'auto';
             const line = make('div', 'ra-meta');
             if (entry.pos) {
                 line.append(make('span', 'ra-pos', entry.pos));

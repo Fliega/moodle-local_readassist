@@ -2,6 +2,31 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.7.0
+
+Compliance and release. First beta.
+
+- Accessibility conformance report: a Compliance tab in the control centre (`admin/compliance.php`) with a report in
+  the VPAT 2.5 format, WCAG 2.2 edition, for the ReadAssist interface: product details, evaluation methods, terms,
+  and every level A and AA success criterion with its conformance level and remarks. Two criteria are Partially
+  Supports: 2.1.1 Keyboard (Listen, Define and Add card start from a text selection) and 2.4.11 Focus Not Obscured
+  (the toolbar is fixed to a lower corner). Download report saves it as a document of its own (HTML) for
+  procurement files and printing.
+- Site checks next to the report: whether ReadAssist is on, whether students may use it, where speech is made (online
+  voices), Safe Exam Browser lockdown, installed dictionary packs and the retention of the usage counters. A data
+  protection table lists everything ReadAssist keeps, on the server and in the browser.
+- Right-to-left layout: the Back to the spoken text button and the student preview bar stay centred in right-to-left
+  languages, paddings of the launcher, capsule and preview bar follow the reading direction, and the reading player
+  and study sheet of the Moodle App mirror. Page text shown in the toolbar (titles, key points, speed reader) and
+  dictionary entries take their own direction, and dictionary entries carry the language of the pack.
+- The study and policy drawers are `div` elements with the dialog role (axe-core reported the role as not allowed on
+  `aside`). The control centre link in the policy drawer and the feature lock rows are at least 24 pixels high.
+- Behat acceptance tests: reading a page aloud, Exam-Safe and No-Go for students and teachers, setting a policy from
+  the toolbar, the quiz Listen buttons, Book auto-advance and Stay here, and the compliance page. Speech is replaced by
+  a stand-in during the tests, so they run without voices. New data generator for policies
+  (`local_readassist > policies`).
+- README screenshots in `docs/screenshots/`.
+
 ## 0.6.0
 
 Classroom and mobile.

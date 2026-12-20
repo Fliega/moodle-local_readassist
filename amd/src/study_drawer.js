@@ -382,7 +382,9 @@ export class StudyDrawer {
             button.type = 'button';
             button.dataset.point = String(index);
             button.append(make('span', 'ra-point-label', this.toolbar.format(this.strings.point, index + 1)));
-            button.append(make('span', 'ra-point-text', sentence.text));
+            const text = make('span', 'ra-point-text', sentence.text);
+            text.dir = 'auto';
+            button.append(text);
             item.append(button);
             list.append(item);
         });

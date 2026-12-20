@@ -2,6 +2,20 @@
 
 Notes for developers and site administrators moving between versions of ReadAssist.
 
+## 0.7.0
+
+- Maturity is beta. No database changes.
+- New page `admin/compliance.php`, shown as the Compliance tab of the control centre (`cockpit::tabs()`), and new class
+  `\local_readassist\local\compliance`. The conformance level of each criterion is in `compliance::CRITERIA`; names
+  and remarks are the language strings `wcag<number>` and `wcag<number>_note` (1.4.10 is `wcag1410`).
+- New templates `local_readassist/compliance_report` and `local_readassist/compliance_document`.
+- In `local_readassist/toolbar` the study and policy drawers are now `div` elements; themes that styled
+  `aside.ra-drawer` should use `.ra-drawer`. The styles live in the shadow root, so this only matters to custom
+  toolbar styles.
+- New data generator `local_readassist_generator::create_policy()` and Behat generator entity
+  `local_readassist > policies` (columns `category`, `course` or `activity` by idnumber or short name, `mode` as Full,
+  Exam-Safe, No-Go or Inherit, optional `locks`).
+
 ## 0.6.0
 
 - New web service `local_readassist_get_reading_config`, in the Moodle App service. Sites that limit the app service
