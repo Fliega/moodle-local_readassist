@@ -150,6 +150,8 @@ if ($tab === 'policy') {
         redirect(cockpit::url('packs'), get_string('packqueued', 'local_readassist'), null, notification::NOTIFY_SUCCESS);
     }
     $body = cockpit::packs($settingsform->render(), $sourceform->render());
+} else if ($tab === 'usage') {
+    $body = cockpit::usage();
 } else {
     $body = cockpit::overview();
 }

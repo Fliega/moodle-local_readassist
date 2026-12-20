@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace local_readassist\output;
 
 use context;
+use context_course;
 use context_system;
 use html_table;
 use html_writer;
@@ -26,6 +27,7 @@ use local_readassist\local\pack_catalog;
 use local_readassist\local\pack_manager;
 use local_readassist\local\pronunciation;
 use local_readassist\local\sqlite_dict;
+use local_readassist\local\usage_stats;
 use local_readassist\policy\resolver;
 use moodle_url;
 use pix_icon;
@@ -42,10 +44,16 @@ use tabobject;
  */
 final class cockpit {
     /** @var string[] Tabs of the control centre, in display order. */
-    public const TABS = ['overview', 'policy', 'pronunciation', 'packs'];
+    public const TABS = ['overview', 'policy', 'pronunciation', 'packs', 'usage'];
 
     /** @var int Most overrides listed on the overview. */
     private const OVERRIDE_LIMIT = 50;
+
+    /** @var int Days covered by the usage tab. */
+    public const USAGE_DAYS = 30;
+
+    /** @var int Most courses listed on the usage tab. */
+    private const USAGE_COURSES = 20;
 
     /**
      * Returns the tab row.
@@ -226,15 +234,27 @@ final class cockpit {
      * @return string HTML.
      */
     public static function pronunciation_rules(): string {
+        return html_writer::tag('p', get_string('pronintro', 'local_readassist'), ['class' => 'text-body-secondary'])
+            . self::rule_list((int)context_system::instance()->id, self::url('pronunciation'), 'pronnone');
+    }
+
+    /**
+     * Renders the pronunciation rules of a context with an add button and edit and delete actions.
+     *
+     * @param int $contextid System or course context id.
+     * @param moodle_url $baseurl Page that handles the edit and delete actions.
+     * @param string $nonestring String shown when there are no rules.
+     * @return string HTML.
+     */
+    public static function rule_list(int $contextid, moodle_url $baseurl, string $nonestring): string {
         global $OUTPUT;
 
         $languages = pronunciation::language_options();
-        $rules = pronunciation::list_rules((int)context_system::instance()->id);
+        $rules = pronunciation::list_rules($contextid);
 
-        $out = html_writer::tag('p', get_string('pronintro', 'local_readassist'), ['class' => 'text-body-secondary']);
-        $out .= html_writer::div(
+        $out = html_writer::div(
             $OUTPUT->single_button(
-                self::url('pronunciation', ['action' => 'edit']),
+                new moodle_url($baseurl, ['action' => 'edit']),
                 get_string('pronadd', 'local_readassist'),
                 'get',
                 ['type' => 'primary']
@@ -242,7 +262,7 @@ final class cockpit {
             'mb-3'
         );
         if (!$rules) {
-            return $out . html_writer::tag('p', get_string('pronnone', 'local_readassist'), ['class' => 'text-body-secondary']);
+            return $out . html_writer::tag('p', get_string($nonestring, 'local_readassist'), ['class' => 'text-body-secondary']);
         }
 
         $table = new html_table();
@@ -259,15 +279,77 @@ final class cockpit {
                 $term .= ' ' . html_writer::span(get_string('pronpattern', 'local_readassist'), 'badge text-bg-secondary');
             }
             $actions = $OUTPUT->action_icon(
-                self::url('pronunciation', ['action' => 'edit', 'id' => $rule->id]),
+                new moodle_url($baseurl, ['action' => 'edit', 'id' => $rule->id]),
                 new pix_icon('t/edit', get_string('edit'))
             )
                 . $OUTPUT->action_icon(
-                    self::url('pronunciation', ['action' => 'delete', 'id' => $rule->id]),
+                    new moodle_url($baseurl, ['action' => 'delete', 'id' => $rule->id]),
                     new pix_icon('t/delete', get_string('delete'))
                 );
             $table->data[] = [$term, s($rule->replacement), s($languages[$rule->lang] ?? $rule->lang), $actions];
         }
+        return $out . html_writer::table($table);
+    }
+
+    /**
+     * Renders the usage tab: anonymous totals of the last days, for the site and the busiest courses.
+     *
+     * @return string HTML.
+     */
+    public static function usage(): string {
+        global $DB;
+
+        $summary = usage_stats::summary(self::USAGE_DAYS, self::USAGE_COURSES);
+        $out = html_writer::tag(
+            'p',
+            get_string('usageintro', 'local_readassist', self::USAGE_DAYS),
+            ['class' => 'text-body-secondary']
+        );
+
+        $tiles = '';
+        foreach ($summary['site'] as $feature => $total) {
+            $tiles .= html_writer::div(
+                html_writer::div(
+                    html_writer::div(get_string('usage_' . $feature, 'local_readassist'), 'text-body-secondary small')
+                    . html_writer::div(s(format_float($total, 0)), 'fs-3 fw-semibold'),
+                    'card-body'
+                ),
+                'card bg-body-tertiary border-secondary-subtle flex-fill'
+            );
+        }
+        $out .= html_writer::div($tiles, 'd-flex flex-wrap gap-3 mb-4');
+
+        if (!$summary['courses']) {
+            return $out . html_writer::tag('p', get_string('usagenone', 'local_readassist'), ['class' => 'text-body-secondary']);
+        }
+
+        $courseids = array_column($summary['courses'], 'courseid');
+        $names = $DB->get_records_list('course', 'id', $courseids, '', 'id, fullname');
+        $table = new html_table();
+        $table->attributes['class'] = 'generaltable table-sm';
+        $table->head = [get_string('course')];
+        foreach (array_keys(usage_stats::FIELDS) as $feature) {
+            $table->head[] = get_string('usage_' . $feature, 'local_readassist');
+        }
+        foreach ($summary['courses'] as $row) {
+            $courseid = $row['courseid'];
+            if ($courseid === (int)SITEID) {
+                $name = s(get_string('usagesite', 'local_readassist'));
+            } else if (isset($names[$courseid])) {
+                $name = html_writer::link(
+                    new moodle_url('/course/view.php', ['id' => $courseid]),
+                    format_string($names[$courseid]->fullname, true, ['context' => context_course::instance($courseid)])
+                );
+            } else {
+                continue;
+            }
+            $cells = [$name];
+            foreach (array_keys(usage_stats::FIELDS) as $feature) {
+                $cells[] = s(format_float($row[$feature], 0));
+            }
+            $table->data[] = $cells;
+        }
+        $out .= html_writer::tag('h3', get_string('usagecourses', 'local_readassist'), ['class' => 'h5']);
         return $out . html_writer::table($table);
     }
 
