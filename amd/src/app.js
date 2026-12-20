@@ -14,7 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Reading toolbar of ReadAssist: the capsule, the selection bar, the dictionary popover and the governance drawer.
+ * Reading toolbar of ReadAssist: the capsule, the selection bar, the dictionary popover, the study drawer and the
+ * governance drawer.
  *
  * Everything is drawn in a shadow root, so theme styles and annotation tools never meet the toolbar, and the page is
  * never changed: the spoken sentence and word are painted with the CSS Custom Highlight API.
@@ -27,6 +28,7 @@
 
 import Ajax from 'core/ajax';
 import Pending from 'core/pending';
+import {StudyDrawer} from 'local_readassist/study_drawer';
 import {pageStyles, toolbarStyles} from 'local_readassist/toolbar_styles';
 import {
     Reader,
@@ -191,7 +193,7 @@ class Toolbar {
         this.selection = null;
         this.currentRange = null;
         this.scope = 'page';
-        this.usage = 0;
+        this.usage = {tts: 0, study: 0};
         this.usageTimer = null;
         this.voices = [];
         this.pointerY = null;
@@ -201,7 +203,8 @@ class Toolbar {
         this.spotlight = loadSetting('spotlight', '0') === '1';
         const rate = parseFloat(loadSetting('rate', '1'));
         this.rate = SPEEDS.includes(rate) ? rate : 1;
-        this.root = READ_ROOTS.map((selector) => document.querySelector(selector)).find(Boolean) || document.body;
+        this.rootSelector = READ_ROOTS.find((selector) => document.querySelector(selector)) || 'body';
+        this.root = document.querySelector(this.rootSelector);
 
         const template = host.querySelector('template');
         this.shadow = host.attachShadow({mode: 'open'});
@@ -238,6 +241,8 @@ class Toolbar {
      * @returns {void}
      */
     start() {
+        this.study = new StudyDrawer(this);
+        this.study.start();
         this.bindToolbar();
         this.bindPage();
         this.loadVoices();
@@ -250,16 +255,64 @@ class Toolbar {
     /**
      * Returns the features on for the current user, or for students during the student preview.
      *
-     * @returns {{tts: boolean, spotlight: boolean, dictionary: boolean, shortcuts: boolean}}
+     * @returns {{tts: boolean, spotlight: boolean, readingaids: boolean, dictionary: boolean, study: boolean,
+     *     tldr: boolean, bionic: boolean, exports: boolean, shortcuts: boolean}}
      */
     features() {
         const features = this.policy.features || {};
         return {
             tts: !!features.tts && canSpeak(),
             spotlight: !!features.spotlight,
+            readingaids: !!features.readingaids,
             dictionary: !!features.dictionary && !!this.config.loggedin,
+            study: !!features.study,
+            tldr: !!features.tldr,
+            bionic: !!features.bionic,
+            exports: !!features.exports,
             shortcuts: features.shortcuts !== false,
         };
+    }
+
+    /**
+     * Reads a setting kept in the browser.
+     *
+     * @param {string} key Setting name.
+     * @param {string} fallback Value when the setting is not stored.
+     * @returns {string}
+     */
+    load(key, fallback) {
+        return loadSetting(key, fallback);
+    }
+
+    /**
+     * Keeps a setting in the browser.
+     *
+     * @param {string} key Setting name.
+     * @param {string|number|boolean} value Value.
+     * @returns {void}
+     */
+    save(key, value) {
+        saveSetting(key, value);
+    }
+
+    /**
+     * Fills the placeholders of a language string.
+     *
+     * @param {string} text String.
+     * @param {string|number|object} value Value or values.
+     * @returns {string}
+     */
+    format(text, value) {
+        return format(text, value);
+    }
+
+    /**
+     * Whether the user prefers less motion.
+     *
+     * @returns {boolean}
+     */
+    reducedMotion() {
+        return reducedMotion();
     }
 
     /**
@@ -291,6 +344,17 @@ class Toolbar {
         el.define.addEventListener('click', () => {
             if (this.selection) {
                 this.define(this.selection.text, this.selection.range);
+            }
+        });
+        el.speedread.addEventListener('click', () => {
+            if (this.selection) {
+                this.study.speedReadSelection(this.selection.range);
+            }
+        });
+        el.addcard.addEventListener('click', () => {
+            if (this.selection) {
+                el.selbar.hidden = true;
+                this.study.addCard(this.selection.text, this.selection.range);
             }
         });
         el.popclose.addEventListener('click', () => this.closePopover());
@@ -374,6 +438,10 @@ class Toolbar {
         if (event.key === 'Escape') {
             if (!this.el.popover.hidden) {
                 this.closePopover();
+            } else if (this.study.rsvpOpen()) {
+                this.study.closeRsvp();
+            } else if (this.study.isOpen()) {
+                this.study.close();
             } else if (this.el.drawer && !this.el.drawer.hidden) {
                 this.closeDrawer();
             } else if (!this.el.selbar.hidden) {
@@ -446,6 +514,7 @@ class Toolbar {
         } else {
             el.badge.hidden = true;
         }
+        this.study.render();
 
         el.speed.textContent = this.rate + 'x';
         el.speed.setAttribute('aria-label', format(this.strings.speed, this.rate));
@@ -503,6 +572,8 @@ class Toolbar {
     closeCapsule() {
         this.reader.stop();
         this.closeDrawer(false);
+        this.study.close(false);
+        this.study.closeRsvp(false);
         this.el.capsule.hidden = true;
         this.el.launcher.setAttribute('aria-expanded', 'false');
         saveSetting('open', 0);
@@ -860,6 +931,7 @@ class Toolbar {
         }
         const range = selection.getRangeAt(0);
         const text = selection.toString().replace(/\s+/g, ' ').trim();
+        const study = this.study.allowed();
         let container = range.commonAncestorContainer;
         if (container.nodeType !== Node.ELEMENT_NODE) {
             container = container.parentElement;
@@ -867,14 +939,18 @@ class Toolbar {
         const features = this.features();
         const canlisten = features.tts && text.length <= MAX_SELECTION;
         const candefine = features.dictionary && LOOKUP_TEXT.test(text);
+        const canspeedread = study.study && text.length <= MAX_SELECTION && /\s/.test(text);
+        const cancard = study.cards && LOOKUP_TEXT.test(text);
         if (!text || !container || this.host.contains(container) || container.closest('[data-readassist-ignore]')
-                || isEditable(container) || (!canlisten && !candefine)) {
+                || isEditable(container) || (!canlisten && !candefine && !canspeedread && !cancard)) {
             bar.hidden = true;
             return;
         }
         this.selection = {range: range.cloneRange(), text};
         this.el.listen.hidden = !canlisten;
         this.el.define.hidden = !candefine;
+        this.el.speedread.hidden = !canspeedread;
+        this.el.addcard.hidden = !cancard;
         bar.hidden = false;
         const rect = range.getBoundingClientRect();
         const width = bar.offsetWidth;
@@ -920,13 +996,6 @@ class Toolbar {
             return;
         }
         this.el.selbar.hidden = true;
-        let holder = range.commonAncestorContainer;
-        if (holder.nodeType !== Node.ELEMENT_NODE) {
-            holder = holder.parentElement;
-        }
-        const langholder = holder ? holder.closest('[lang]') : null;
-        const lang = langholder && langholder !== document.documentElement ? langholder.getAttribute('lang') : '';
-
         this.returnFocus = document.activeElement;
         this.el.poptitle.textContent = word;
         this.el.popbody.replaceChildren(make('p', 'ra-msg', this.strings.dict_loading));
@@ -934,22 +1003,44 @@ class Toolbar {
         this.placePopover(range.getBoundingClientRect());
         this.el.poptitle.focus();
 
-        const key = lang + '|' + word.toLowerCase();
         const pending = new Pending('local_readassist/define');
         try {
-            if (!this.lookups.has(key)) {
-                const result = await Promise.resolve(Ajax.call([{
-                    methodname: 'local_readassist_lookup_word',
-                    args: {contextid: this.policy.contextid, word, lang: lang.replace(/-/g, '_')},
-                }])[0]);
-                this.lookups.set(key, result);
-            }
-            this.showEntry(word, this.lookups.get(key));
+            this.showEntry(word, await this.lookup(word, range), range);
         } catch (error) {
             this.el.popbody.replaceChildren(make('p', 'ra-msg', (error && error.message) || this.strings.dict_error));
         } finally {
             pending.resolve();
         }
+    }
+
+    /**
+     * Looks a word up: from this page's results, then the store on the device, then the server.
+     *
+     * @param {string} word Word or short phrase.
+     * @param {Range} range Where the word is, for its language.
+     * @returns {Promise<object>} Result of local_readassist_lookup_word.
+     */
+    async lookup(word, range) {
+        let holder = range.commonAncestorContainer;
+        if (holder.nodeType !== Node.ELEMENT_NODE) {
+            holder = holder.parentElement;
+        }
+        const langholder = holder ? holder.closest('[lang]') : null;
+        const lang = langholder && langholder !== document.documentElement ? langholder.getAttribute('lang') : '';
+        const key = (lang || this.policy.lang) + '|' + word.toLowerCase();
+        if (this.lookups.has(key)) {
+            return this.lookups.get(key);
+        }
+        let result = await this.study.store.getLookup(key);
+        if (!result) {
+            result = await Promise.resolve(Ajax.call([{
+                methodname: 'local_readassist_lookup_word',
+                args: {contextid: this.policy.contextid, word, lang: lang.replace(/-/g, '_')},
+            }])[0]);
+            await this.study.store.putLookup(key, result);
+        }
+        this.lookups.set(key, result);
+        return result;
     }
 
     /**
@@ -977,9 +1068,10 @@ class Toolbar {
      *
      * @param {string} word Word as selected.
      * @param {object} result Result of local_readassist_lookup_word.
+     * @param {Range} range Where the word is, for a flashcard.
      * @returns {void}
      */
-    showEntry(word, result) {
+    showEntry(word, result, range) {
         const body = this.el.popbody;
         body.replaceChildren();
         if (!result.found || !result.entries.length) {
@@ -1013,6 +1105,16 @@ class Toolbar {
                 button.addEventListener('click', () => this.speakWord(result.headword || word, speaklang, rate));
                 meta.append(button);
             });
+        }
+        if (this.study.allowed().cards) {
+            const button = make('button', 'ra-btn ra-chip ra-addcard', this.strings.card_add);
+            button.type = 'button';
+            button.addEventListener('click', async() => {
+                button.disabled = true;
+                await this.study.addCard(word, range, result);
+                button.textContent = this.strings.card_added;
+            });
+            meta.append(button);
         }
         body.append(meta);
 
@@ -1093,6 +1195,7 @@ class Toolbar {
         if (!this.managing()) {
             return;
         }
+        this.study.close(false);
         this.renderDrawer();
         const form = this.el.policyform;
         const mode = form.querySelector('input[name="mode"][value="' + this.target.mode + '"]');
@@ -1246,15 +1349,16 @@ class Toolbar {
     }
 
     /**
-     * Counts one read aloud start; counts are sent in batches.
+     * Counts one use of read aloud or a study tool; counts are sent in batches.
      *
+     * @param {string} feature tts or study.
      * @returns {void}
      */
-    countUse() {
+    countUse(feature = 'tts') {
         if (!this.config.loggedin) {
             return;
         }
-        this.usage++;
+        this.usage[feature] = (this.usage[feature] || 0) + 1;
         if (!this.usageTimer) {
             this.usageTimer = setTimeout(() => this.flushUsage(), USAGE_DELAY);
         }
@@ -1268,15 +1372,16 @@ class Toolbar {
     flushUsage() {
         clearTimeout(this.usageTimer);
         this.usageTimer = null;
-        if (!this.usage) {
-            return;
-        }
-        const count = Math.min(this.usage, 100);
-        this.usage = 0;
-        Ajax.call([{
+        const calls = Object.keys(this.usage).filter((feature) => this.usage[feature] > 0).map((feature) => ({
             methodname: 'local_readassist_record_usage',
-            args: {contextid: this.policy.contextid, feature: 'tts', count},
-        }])[0].catch(() => null);
+            args: {contextid: this.policy.contextid, feature, count: Math.min(this.usage[feature], 100)},
+        }));
+        Object.keys(this.usage).forEach((feature) => {
+            this.usage[feature] = 0;
+        });
+        if (calls.length) {
+            Ajax.call(calls).forEach((call) => call.catch(() => null));
+        }
     }
 
     /**

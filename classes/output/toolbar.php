@@ -46,11 +46,16 @@ final class toolbar implements renderable, templatable {
 
     /** @var string[] Strings the toolbar fills in while it runs. */
     private const JS_STRINGS = [
-        'badge_examsafe', 'badge_nogo', 'badge_seb', 'baseform', 'dict_error', 'dict_loading', 'dict_notfound',
-        'dict_slow', 'dict_speak', 'effective', 'finished', 'link', 'nogohint', 'nosentences', 'nospeech', 'novoice',
-        'pause', 'play', 'policy_ceiling', 'policy_failed', 'policy_saved', 'position', 'ready', 'site', 'speed',
-        'synonyms', 'voice', 'voicedefault', 'voiceonline',
+        'badge_examsafe', 'badge_nogo', 'badge_seb', 'baseform', 'card_add', 'card_added', 'card_remove', 'card_saved',
+        'cornell_cues', 'cornell_date', 'cornell_notes', 'cornell_source', 'cornell_summary', 'dict_error',
+        'dict_loading', 'dict_notfound', 'dict_slow', 'dict_speak', 'effective', 'exported', 'finished', 'link',
+        'nogohint', 'nosentences', 'nospeech', 'novoice', 'pause', 'play', 'point', 'policy_ceiling', 'policy_failed',
+        'policy_saved', 'position', 'readtime', 'ready', 'rsvp_position', 'rsvp_start', 'site', 'speed', 'synonyms',
+        'voice', 'voicedefault', 'voiceonline', 'wpm',
     ];
+
+    /** @var string[] Colour tints of the reading display, as named in the toolbar styles. */
+    public const TINTS = ['none', 'cream', 'peach', 'rose', 'mint', 'aqua', 'lavender', 'grey'];
 
     /** @var string Id of the element that holds the toolbar. */
     private string $id;
@@ -173,8 +178,41 @@ final class toolbar implements renderable, templatable {
             'loggedin' => isloggedin(),
             'onlinevoices' => !empty(get_config('local_readassist', 'onlinevoices')),
             'target' => $this->target_config(),
+            'userkey' => self::user_key(),
+            'coursename' => $this->course_name(),
+            'fontsurl' => (new moodle_url('/local/readassist/fonts'))->out(false),
             'strings' => $strings,
         ];
+    }
+
+    /**
+     * Returns the key that names the user's flashcard store in the browser.
+     *
+     * The key is a hash of the user and the site, so the browser store tells nobody who the user is, and people who
+     * share a computer each get their own store. Guests and visitors share one.
+     *
+     * @return string
+     */
+    public static function user_key(): string {
+        global $USER;
+        if (!isloggedin() || isguestuser()) {
+            return 'guest';
+        }
+        return substr(hash('sha256', $USER->id . '|' . get_site_identifier()), 0, 24);
+    }
+
+    /**
+     * Returns the short name of the page's course, used as the tag of exported flashcards.
+     *
+     * @return string Empty outside courses.
+     */
+    private function course_name(): string {
+        $coursecontext = $this->context->get_course_context(false);
+        if (!$coursecontext || (int)$coursecontext->instanceid === (int)SITEID) {
+            return '';
+        }
+        $course = get_course((int)$coursecontext->instanceid);
+        return format_string($course->shortname, true, ['context' => $coursecontext]);
     }
 
     /**
@@ -228,6 +266,10 @@ final class toolbar implements renderable, templatable {
         foreach (resolver::LOCKS as $lock) {
             $locks[] = ['name' => $lock, 'label' => get_string('lock' . $lock, 'local_readassist')];
         }
+        $tints = [];
+        foreach (self::TINTS as $tint) {
+            $tints[] = ['name' => $tint, 'label' => get_string('tint_' . $tint, 'local_readassist')];
+        }
         $controlcentre = has_capability('local/readassist:managesite', context_system::instance())
             ? (new moodle_url('/local/readassist/admin/manage.php'))->out(false)
             : '';
@@ -239,6 +281,7 @@ final class toolbar implements renderable, templatable {
             'modes' => $modes,
             'locks' => $locks,
             'controlcentreurl' => $controlcentre,
+            'tints' => $tints,
         ];
     }
 }

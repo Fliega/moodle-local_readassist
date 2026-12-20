@@ -120,6 +120,52 @@ final class toolbar_test extends advanced_testcase {
             $this->assertStringNotContainsString('[[', $string, $name);
         }
         $this->assertArrayHasKey('mode' . resolver::MODE_EXAM_SAFE, $config['strings']);
+        $this->assertTrue($config['policy']['features']['study']);
+        $this->assertTrue($config['policy']['features']['readingaids']);
+        $this->assertSame($this->course->shortname, $config['coursename']);
+        $this->assertStringEndsWith('/local/readassist/fonts', $config['fontsurl']);
+        $this->assertSame(toolbar::user_key(), $config['userkey']);
+    }
+
+    /**
+     * The flashcard store key is the same for one user, differs between users, and does not contain the user id.
+     *
+     * @return void
+     */
+    public function test_user_key(): void {
+        $this->setUser(null);
+        $this->assertSame('guest', toolbar::user_key());
+        $this->setGuestUser();
+        $this->assertSame('guest', toolbar::user_key());
+
+        $this->setUser($this->student);
+        $studentkey = toolbar::user_key();
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{24}$/', $studentkey);
+        $this->assertSame($studentkey, toolbar::user_key());
+        $this->assertNotSame(substr(hash('sha256', (string)$this->student->id), 0, 24), $studentkey);
+
+        $this->setUser($this->teacher);
+        $this->assertNotSame($studentkey, toolbar::user_key());
+    }
+
+    /**
+     * Fonts of the reading display are bundled with their licences and declared as third party files.
+     *
+     * @return void
+     */
+    public function test_bundled_fonts_are_declared(): void {
+        $dir = \core_component::get_component_directory('local_readassist');
+        $xml = file_get_contents($dir . '/thirdpartylibs.xml');
+        foreach (['atkinson-hyperlegible', 'opendyslexic'] as $font) {
+            foreach ([400, 700] as $weight) {
+                $file = 'fonts/' . $font . '-' . $weight . '.woff2';
+                $this->assertFileExists($dir . '/' . $file);
+                $this->assertSame('wOF2', file_get_contents($dir . '/' . $file, false, null, 0, 4));
+                $this->assertStringContainsString('<location>' . $file . '</location>', $xml);
+            }
+        }
+        $this->assertFileExists($dir . '/fonts/OFL-AtkinsonHyperlegible.txt');
+        $this->assertFileExists($dir . '/fonts/OFL-OpenDyslexic.txt');
     }
 
     /**
@@ -246,6 +292,9 @@ final class toolbar_test extends advanced_testcase {
         $this->assertStringContainsString('data-readassist-ignore="true"', $html);
         $this->assertStringContainsString('<template>', $html);
         $this->assertStringContainsString('data-ra="drawer"', $html);
+        $this->assertStringContainsString('data-ra="study"', $html);
+        $this->assertStringContainsString('data-ra="rsvp"', $html);
+        $this->assertSame(count(toolbar::TINTS), substr_count($html, 'name="tint"'));
         $this->assertMatchesRegularExpression('/id="(local_readassist_[^"]+)"/', $html);
 
         preg_match('/data-config="([^"]*)"/', $html, $matches);

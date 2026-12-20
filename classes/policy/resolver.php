@@ -132,6 +132,8 @@ final class resolver {
             'features' => [
                 'tts' => $mode >= self::MODE_EXAM_SAFE,
                 'spotlight' => $mode >= self::MODE_EXAM_SAFE,
+                'readingaids' => $mode >= self::MODE_EXAM_SAFE,
+                'study' => $full,
                 'dictionary' => $full && !$locks['dictionary'] && !empty($dictionaries),
                 'tldr' => $full && !$locks['tldr'],
                 'bionic' => $full && !$locks['bionic'],

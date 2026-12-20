@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>fonts/atkinson-hyperlegible-400.woff2</location>
+    <name>Atkinson Hyperlegible (regular, Latin)</name>
+    <version>12</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <copyrights>
+      <copyright>2020 Braille Institute of America, Inc.</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>fonts/atkinson-hyperlegible-700.woff2</location>
+    <name>Atkinson Hyperlegible (bold, Latin)</name>
+    <version>12</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <copyrights>
+      <copyright>2020 Braille Institute of America, Inc.</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>fonts/opendyslexic-400.woff2</location>
+    <name>OpenDyslexic (regular, Latin)</name>
+    <version>0.910.12</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <copyrights>
+      <copyright>2012-2019 Abbie Gonzalez</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>fonts/opendyslexic-700.woff2</location>
+    <name>OpenDyslexic (bold, Latin)</name>
+    <version>0.910.12</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <copyrights>
+      <copyright>2012-2019 Abbie Gonzalez</copyright>
+    </copyrights>
+  </library>
+</libraries>

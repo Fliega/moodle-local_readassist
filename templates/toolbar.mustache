@@ -17,8 +17,9 @@
 {{!
     @template local_readassist/toolbar
 
-    Reading toolbar. The markup inside the template element is moved into a shadow root by local_readassist/app,
-    so theme styles never reach it and its styles never reach the page.
+    Reading toolbar with its selection bar, dictionary popover, study drawer, speed reader and governance drawer.
+    The markup inside the template element is moved into a shadow root by local_readassist/app, so theme styles
+    never reach it and its styles never reach the page.
 
     Context variables required for this template:
     * id - Id of the host element.
@@ -27,6 +28,7 @@
     * modes - Policy modes, each with value, label and id.
     * locks - Study features that can be turned off, each with name and label.
     * controlcentreurl - Control centre address, empty for users who cannot manage the site.
+    * tints - Colour tints of the reading display, each with name and label.
 
     Example context (json):
     {
@@ -40,7 +42,11 @@
         "locks": [
             {"name": "dictionary", "label": "Dictionary"}
         ],
-        "controlcentreurl": "https://example.com/local/readassist/admin/manage.php"
+        "controlcentreurl": "https://example.com/local/readassist/admin/manage.php",
+        "tints": [
+            {"name": "none", "label": "No tint"},
+            {"name": "cream", "label": "Cream"}
+        ]
     }
 }}
 <div id="{{id}}" class="local-readassist-host" data-region="local_readassist-root" data-readassist-ignore="true" data-config="{{config}}">
@@ -77,6 +83,9 @@
         <button type="button" class="ra-btn ra-round" data-ra="spotlight" aria-pressed="false" aria-label="{{#str}}spotlight, local_readassist{{/str}}" title="{{#str}}spotlight, local_readassist{{/str}}">
             <svg class="ra-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v4H3zM3 16h18v4H3z" opacity=".35"/><path d="M3 10h18v4H3z"/></svg>
         </button>
+        <button type="button" class="ra-btn ra-round" data-ra="studybtn" aria-expanded="false" aria-controls="ra-study" aria-label="{{#str}}studytools, local_readassist{{/str}}" title="{{#str}}studytools, local_readassist{{/str}}" hidden>
+            <svg class="ra-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5C6.5 3.6 9.3 3.8 11 5v15c-1.7-1.2-4.5-1.4-7-.5zM20 4.5c-2.5-.9-5.3-.7-7 .5v15c1.7-1.2 4.5-1.4 7-.5z"/></svg>
+        </button>
         {{#canmanage}}
         <button type="button" class="ra-btn ra-round ra-shield" data-ra="shield" aria-expanded="false" aria-controls="ra-drawer" aria-label="{{#str}}governance, local_readassist{{/str}}" title="{{#str}}governance, local_readassist{{/str}}">
             <svg class="ra-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3z"/></svg>
@@ -92,6 +101,8 @@
     <div class="ra-selbar" role="toolbar" aria-label="{{#str}}selectiontools, local_readassist{{/str}}" data-ra="selbar" hidden>
         <button type="button" class="ra-selbtn" data-ra="listen">{{#str}}listen, local_readassist{{/str}}</button>
         <button type="button" class="ra-selbtn" data-ra="define">{{#str}}define, local_readassist{{/str}}</button>
+        <button type="button" class="ra-selbtn" data-ra="speedread" hidden>{{#str}}speedread, local_readassist{{/str}}</button>
+        <button type="button" class="ra-selbtn ra-selcard" data-ra="addcard" hidden>{{#str}}addcard, local_readassist{{/str}}</button>
     </div>
 
     <div class="ra-popover" role="dialog" aria-labelledby="ra-popover-title" data-ra="popover" hidden>
@@ -102,6 +113,106 @@
             </button>
         </div>
         <div class="ra-popover-body" data-ra="popbody"></div>
+    </div>
+
+    <aside class="ra-drawer ra-study" id="ra-study" role="dialog" aria-labelledby="ra-study-title" data-ra="study" hidden>
+        <div class="ra-drawer-head">
+            <h2 class="ra-drawer-title" id="ra-study-title" tabindex="-1" data-ra="studytitle">{{#str}}studytools, local_readassist{{/str}}</h2>
+            <button type="button" class="ra-btn ra-round" data-ra="studyclose" aria-label="{{#str}}closebuttontitle, core{{/str}}">
+                <svg class="ra-icon ra-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <p class="ra-context" data-ra="readtime"></p>
+        <div class="ra-tabs" role="tablist" aria-label="{{#str}}studytools, local_readassist{{/str}}" data-ra="tabs">
+            <button type="button" class="ra-tab" role="tab" id="ra-tab-points" aria-controls="ra-panel-points" aria-selected="false" tabindex="-1" data-tab="points">{{#str}}tab_points, local_readassist{{/str}}</button>
+            <button type="button" class="ra-tab" role="tab" id="ra-tab-cards" aria-controls="ra-panel-cards" aria-selected="false" tabindex="-1" data-tab="cards">{{#str}}tab_cards, local_readassist{{/str}}</button>
+            <button type="button" class="ra-tab" role="tab" id="ra-tab-outline" aria-controls="ra-panel-outline" aria-selected="false" tabindex="-1" data-tab="outline">{{#str}}tab_outline, local_readassist{{/str}}</button>
+            <button type="button" class="ra-tab" role="tab" id="ra-tab-display" aria-controls="ra-panel-display" aria-selected="false" tabindex="-1" data-tab="display">{{#str}}tab_display, local_readassist{{/str}}</button>
+        </div>
+
+        <section class="ra-panel" role="tabpanel" id="ra-panel-points" aria-labelledby="ra-tab-points" data-panel="points" hidden>
+            <p class="ra-note-muted">{{#str}}points_intro, local_readassist{{/str}}</p>
+            <ol class="ra-points" data-ra="points"></ol>
+            <p class="ra-msg" data-ra="pointsempty" hidden>{{#str}}points_none, local_readassist{{/str}}</p>
+        </section>
+
+        <section class="ra-panel" role="tabpanel" id="ra-panel-cards" aria-labelledby="ra-tab-cards" data-panel="cards" hidden>
+            <p class="ra-note-muted">{{#str}}cards_intro, local_readassist{{/str}}</p>
+            <ul class="ra-cards" data-ra="cards"></ul>
+            <p class="ra-msg" data-ra="cardsempty" hidden>{{#str}}cards_none, local_readassist{{/str}}</p>
+            <div class="ra-export">
+                <button type="button" class="ra-primary" data-ra="anki">{{#str}}export_anki, local_readassist{{/str}}</button>
+                <button type="button" class="ra-secondary" data-ra="cornell">{{#str}}export_cornell, local_readassist{{/str}}</button>
+            </div>
+        </section>
+
+        <section class="ra-panel" role="tabpanel" id="ra-panel-outline" aria-labelledby="ra-tab-outline" data-panel="outline" hidden>
+            <ol class="ra-outline" data-ra="outline"></ol>
+            <p class="ra-msg" data-ra="outlineempty" hidden>{{#str}}outline_none, local_readassist{{/str}}</p>
+        </section>
+
+        <section class="ra-panel" role="tabpanel" id="ra-panel-display" aria-labelledby="ra-tab-display" data-panel="display" hidden>
+            <form class="ra-form" data-ra="displayform">
+                <fieldset class="ra-fieldset">
+                    <legend class="ra-label">{{#str}}font, local_readassist{{/str}}</legend>
+                    <div class="ra-modes">
+                        <input type="radio" class="ra-mode-input" name="font" id="ra-font-default" value="default">
+                        <label class="ra-mode" for="ra-font-default">{{#str}}font_default, local_readassist{{/str}}</label>
+                        <input type="radio" class="ra-mode-input" name="font" id="ra-font-atkinson" value="atkinson">
+                        <label class="ra-mode ra-font-atkinson" for="ra-font-atkinson">Atkinson Hyperlegible</label>
+                        <input type="radio" class="ra-mode-input" name="font" id="ra-font-opendyslexic" value="opendyslexic">
+                        <label class="ra-mode ra-font-opendyslexic" for="ra-font-opendyslexic">OpenDyslexic</label>
+                    </div>
+                </fieldset>
+                <label class="ra-switch"><input type="checkbox" data-ra="spacing"> <span>{{#str}}spacing, local_readassist{{/str}}</span></label>
+                <fieldset class="ra-fieldset ra-tints">
+                    <legend class="ra-label">{{#str}}tint, local_readassist{{/str}}</legend>
+                    <div class="ra-swatches">
+                        {{#tints}}
+                        <input type="radio" class="ra-mode-input" name="tint" id="ra-tint-{{name}}" value="{{name}}">
+                        <label class="ra-swatch" for="ra-tint-{{name}}" data-tint="{{name}}" title="{{label}}"><span class="ra-vh">{{label}}</span></label>
+                        {{/tints}}
+                    </div>
+                </fieldset>
+                <div data-ra="bionicrow">
+                    <label class="ra-switch"><input type="checkbox" data-ra="bionic"> <span>{{#str}}bionic, local_readassist{{/str}}</span></label>
+                </div>
+                <div class="ra-noise" data-ra="noiserow">
+                    <label class="ra-switch"><input type="checkbox" data-ra="noise"> <span>{{#str}}focussound, local_readassist{{/str}}</span></label>
+                    <label class="ra-range"><span>{{#str}}volume, local_readassist{{/str}}</span> <input type="range" min="0" max="100" step="5" data-ra="noisevolume"></label>
+                </div>
+                <div class="ra-rsvp-row" data-ra="rsvprow">
+                    <button type="button" class="ra-secondary" data-ra="rsvpstart">{{#str}}speedreadpage, local_readassist{{/str}}</button>
+                </div>
+            </form>
+        </section>
+    </aside>
+
+    <div class="ra-rsvp" role="dialog" aria-modal="true" aria-labelledby="ra-rsvp-title" data-ra="rsvp" hidden>
+        <div class="ra-rsvp-card">
+            <div class="ra-drawer-head">
+                <h2 class="ra-label" id="ra-rsvp-title">{{#str}}speedreader, local_readassist{{/str}}</h2>
+                <button type="button" class="ra-btn ra-round" data-ra="rsvpclose" aria-label="{{#str}}closebuttontitle, core{{/str}}">
+                    <svg class="ra-icon ra-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <div class="ra-rsvp-stage" aria-hidden="true">
+                <span class="ra-rsvp-before" data-ra="rsvpbefore"></span><span class="ra-rsvp-focus" data-ra="rsvpfocus"></span><span class="ra-rsvp-after" data-ra="rsvpafter"></span>
+            </div>
+            <div class="ra-rsvp-progress" aria-hidden="true"><i data-ra="rsvpbar"></i></div>
+            <p class="ra-rsvp-status" data-ra="rsvpstatus"></p>
+            <div class="ra-rsvp-controls">
+                <button type="button" class="ra-btn ra-round" data-ra="rsvpback" aria-label="{{#str}}rsvp_back, local_readassist{{/str}}" title="{{#str}}rsvp_back, local_readassist{{/str}}">
+                    <svg class="ra-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg>
+                </button>
+                <button type="button" class="ra-play" data-ra="rsvpplay">
+                    <svg class="ra-icon ra-icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+                    <svg class="ra-icon ra-icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                </button>
+                <label class="ra-range ra-wpm"><span data-ra="rsvpwpmout"></span> <input type="range" step="25" data-ra="rsvpwpm" aria-label="{{#str}}rsvp_speed, local_readassist{{/str}}"></label>
+            </div>
+            <p class="ra-note-muted">{{#str}}rsvp_keys, local_readassist{{/str}}</p>
+        </div>
     </div>
 
     {{#canmanage}}
@@ -148,6 +259,8 @@
         <span>{{#str}}studentpreviewon, local_readassist{{/str}}</span>
         <button type="button" class="ra-btn ra-chip" data-ra="previewexit">{{#str}}studentpreviewexit, local_readassist{{/str}}</button>
     </div>
+
+    <div class="ra-tint" data-ra="tint" aria-hidden="true" hidden></div>
 
     <div class="ra-spot" data-ra="spot" aria-hidden="true" hidden>
         <div class="ra-spot-shade" data-ra="spottop"></div>

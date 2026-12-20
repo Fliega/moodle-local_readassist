@@ -2,6 +2,16 @@
 
 Notes for developers and site administrators moving between versions of ReadAssist.
 
+## 0.5.0
+
+- `resolver::resolve()` returns two more features: `study` (Full Study only) and `readingaids` (Full Study and
+  Exam-Safe). Code that lists the features should expect them.
+- The toolbar settings gain `userkey`, `coursename` and `fontsurl`; `toolbar::user_key()` is public.
+- New AMD modules `local_readassist/study_tools` and `local_readassist/study_drawer`. New folder `fonts/` with the
+  bundled fonts and their licences, declared in `thirdpartylibs.xml`.
+- Flashcards and looked-up words live in the browser (IndexedDB database `local_readassist_<key>`), never on the
+  server. No database changes.
+
 ## 0.4.0
 
 - New hook callback on `\core\hook\output\before_footer_html_generation` adds the reading toolbar

@@ -96,6 +96,8 @@ final class resolver_test extends advanced_testcase {
         $this->assertTrue($policy['features']['tts']);
         $this->assertTrue($policy['features']['tldr']);
         $this->assertTrue($policy['features']['exports']);
+        $this->assertTrue($policy['features']['study']);
+        $this->assertTrue($policy['features']['readingaids']);
         $this->assertFalse($policy['features']['dictionary']);
         $this->assertSame([], $policy['cascade']);
         $this->assertSame((int)$this->course->id, $policy['courseid']);
@@ -129,6 +131,8 @@ final class resolver_test extends advanced_testcase {
         $this->assertSame(resolver::MODE_EXAM_SAFE, $policy['mode']);
         $this->assertTrue($policy['features']['tts']);
         $this->assertTrue($policy['features']['spotlight']);
+        $this->assertTrue($policy['features']['readingaids']);
+        $this->assertFalse($policy['features']['study']);
         $this->assertFalse($policy['features']['tldr']);
         $this->assertFalse($policy['features']['bionic']);
         $this->assertFalse($policy['features']['exports']);
