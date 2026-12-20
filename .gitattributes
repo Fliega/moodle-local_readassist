@@ -3,6 +3,7 @@
 
 *.png binary
 *.zip binary
+*.woff2 binary
 
 # Repository-only files stay out of release archives.
 .github/ export-ignore

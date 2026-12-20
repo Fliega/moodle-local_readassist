@@ -2,6 +2,35 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.5.0
+
+Study tools.
+
+- Study drawer, opened from the book button of the toolbar, with four tabs: Key points, Flashcards, Outline and
+  Reading. It shows the word count and the time to read and to listen at the chosen speed.
+- Key points: the four sentences that carry the most information on the page, picked in the browser with TF-IDF over
+  the paragraphs (stopwords for English, German, French, Spanish, Italian, Dutch and Portuguese). Selecting one
+  scrolls to it and highlights it for a moment.
+- Outline of the page headings, with the same jump.
+- Reading display: Atkinson Hyperlegible and OpenDyslexic fonts (bundled, SIL Open Font License), wider line, letter
+  and word spacing as in WCAG 1.4.12, and seven colour tints laid over the page. Applies to the content area only,
+  while the toolbar is open; icons, code and formulas keep their fonts. Available in Exam-Safe mode too.
+- Bionic reading: the first letters of every word drawn stronger with the CSS Custom Highlight API, so the page is
+  not changed.
+- Speed reader (RSVP) from the selection or from the first sentence on screen: 250 to 750 words per minute, the
+  focus letter of each word kept in one place, longer pauses after sentences and clauses, keyboard controls.
+- Focus sound: brown noise made in the browser with the Web Audio API, with a volume control. No sound file.
+- Flashcards: Add card in the selection bar and + Flashcard in the dictionary card. Cards keep the word, part of
+  speech, IPA, first definition and the sentence around the word. They are kept in IndexedDB on the device, per
+  course, in a store named with a hash of the user and site so people sharing a computer do not see each other's.
+- Exports made in the browser: Anki deck (CSV with UTF-8 byte order mark and Anki header lines, spreadsheet formulas
+  neutralised) and Cornell notes in Markdown (headings and cards as cues, key points as the summary).
+- Looked-up words are kept on the device for 30 days (1 day when not found), so repeat lookups need no request.
+- Policy: new features `study` (Full Study only: drawer, outline, speed reader, focus sound) and `readingaids`
+  (Full Study and Exam-Safe). Key points follow the TL;DR lock, bionic reading the bionic lock, flashcards and
+  exports the exports lock, which also covers Safe Exam Browser.
+- Study tool uses are added to the anonymous usage counters, once per tool and page.
+
 ## 0.4.0
 
 Reading toolbar and speech.

@@ -11,9 +11,9 @@ dictionary packs stored on your own server, and nothing a learner reads or looks
 Teachers and administrators decide where ReadAssist may be used: Full Study, Exam-Safe (read aloud only, as an
 accessibility aid during exams) or No-Go, for the whole site, a course category, a course or a single quiz.
 
-> **Status: alpha (0.3.0).** This release contains the policy engine, the policy settings in course, activity and
-> category settings, the control centre, the dictionary packs and the web services the reading toolbar will use. The
-> reading toolbar, the dictionary popover and the study tools follow in the next releases. Not for production use yet.
+> **Status: alpha (0.5.0).** This release contains the policy engine, the control centre, the dictionary packs, the
+> web services, the reading toolbar with read aloud and the dictionary card, and the study tools. Moodle App support
+> and the accessibility conformance report follow in the next releases. Not for production use yet.
 
 ## Features in this release
 
@@ -29,6 +29,16 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
   language.
 - **Selection and dictionary:** select text to listen to it; double-click a word, or select it and choose Define, for
   the dictionary card with syllables, IPA, part of speech, definitions, examples, synonyms and a slow pronunciation.
+- **Study drawer:** the book button opens key points (the most informative sentences, picked in the browser with
+  TF-IDF, each one a link back to its place in the page), an outline of the headings, flashcards, and the reading
+  display. The drawer shows how long the page takes to read and to listen to.
+- **Reading display:** Atkinson Hyperlegible or OpenDyslexic, wider text spacing (WCAG 1.4.12) and seven colour
+  tints over the page, for the content area only. Also on in Exam-Safe mode, as an accessibility aid.
+- **Bionic reading, speed reading and focus sound:** stronger first letters drawn without changing the page; a speed
+  reader (RSVP) from 250 to 750 words per minute with a fixed focus letter; brown noise made in the browser.
+- **Flashcards and exports, kept on the device:** Add card from the selection or the dictionary card saves the word,
+  its definition and the sentence around it in the browser, per course. Export them as an Anki deck (.csv) or as
+  Cornell notes (.md) with the outline and key points. Nothing is sent to the server.
 - **Policy where it applies:** teachers see a shield in the toolbar with the policy cascade of the page, change the
   mode and feature locks of the activity or course on the spot, and check the result in a student preview. On No-Go
   pages they still see the toolbar so they can undo it; students see nothing.
@@ -142,7 +152,6 @@ their maker's speech service, for example the Natural voices of Microsoft Edge.
 
 ## Roadmap
 
-- Study tools: key takeaways, bionic reading, speed reading, focus sounds, Anki and Cornell notes exports
 - Moodle App support, quiz question readers, Book chapter auto-advance, course backup and restore of policies
 - Accessibility conformance report and right-to-left layout
 
@@ -161,5 +170,8 @@ Copyright 2026 Fliega ([github.com/Fliega](https://github.com/Fliega)).
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
 License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
 version. See [LICENSE](LICENSE).
+
+The bundled fonts in `fonts/` are licensed under the SIL Open Font License 1.1: Atkinson Hyperlegible (Braille
+Institute of America) and OpenDyslexic (Abbie Gonzalez). Their licence texts are next to them.
 
 Use at your own risk.
