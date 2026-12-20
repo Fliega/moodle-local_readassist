@@ -52,11 +52,15 @@ $body = '';
 if ($tab === 'policy') {
     $form = new policy_form(cockpit::url('policy'), ['site' => true]);
     $site = resolver::get_site_policy();
-    $form->set_data(['enabled' => (int)$site->enabled, 'seblockdown' => (int)$site->seblockdown]
-        + policy_elements::to_form_data($site->mode, $site->locks));
+    $form->set_data([
+        'enabled' => (int)$site->enabled,
+        'seblockdown' => (int)$site->seblockdown,
+        'onlinevoices' => (int)!empty(get_config('local_readassist', 'onlinevoices')),
+    ] + policy_elements::to_form_data($site->mode, $site->locks));
     if ($data = $form->get_data()) {
         [$mode, $locks] = policy_elements::extract($data);
         resolver::save_site_policy(!empty($data->enabled), $mode, $locks, !empty($data->seblockdown));
+        set_config('onlinevoices', empty($data->onlinevoices) ? 0 : 1, 'local_readassist');
         redirect(
             cockpit::url('policy'),
             get_string('policysaved', 'local_readassist'),

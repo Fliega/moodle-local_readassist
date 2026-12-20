@@ -67,6 +67,15 @@ class policy_form extends moodleform {
             );
             $mform->addHelpButton('seblockdown', 'seblockdown', 'local_readassist');
             $mform->setDefault('seblockdown', 1);
+
+            $mform->addElement(
+                'advcheckbox',
+                'onlinevoices',
+                get_string('onlinevoices', 'local_readassist'),
+                get_string('onlinevoices_label', 'local_readassist')
+            );
+            $mform->addHelpButton('onlinevoices', 'onlinevoices', 'local_readassist');
+            $mform->setDefault('onlinevoices', 0);
         }
 
         $this->add_action_buttons(!$site, get_string('savepolicy', 'local_readassist'));

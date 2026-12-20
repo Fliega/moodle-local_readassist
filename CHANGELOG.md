@@ -2,6 +2,30 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.4.0
+
+Reading toolbar and speech.
+
+- Reading toolbar on every page where the policy allows it, drawn in a shadow root so themes and annotation tools
+  never meet it. It follows the theme colours, including dark mode.
+- Read aloud from the first sentence on screen, or the selected text, with sentence and word highlighting through the
+  CSS Custom Highlight API: the page is never changed. Progress ring, previous and next sentence, speeds from 0.85x to
+  1.75x, voice picker, follow-me scrolling with a Back to the spoken text button, line spotlight.
+- Voice ranking: natural, premium and enhanced voices first, sound effect voices last. Voices that run online are
+  only used when the new site setting Online voices is on (off by default).
+- Speech normaliser: site and course pronunciation rules, whole words and any case; citation marks removed; web
+  addresses read as a short phrase; English abbreviations read in full depending on context; quoted speech read with
+  a slightly higher pitch. Paragraphs with their own lang attribute are read with a voice for that language. Hidden
+  text, screen reader only text, code, form controls and filtered translations are skipped.
+- Selection bar (Listen, Define) and dictionary card on double-click, with syllables, IPA, definitions, examples,
+  synonyms and normal and slow pronunciation.
+- Governance drawer for users who may change the policy of the page: the cascade, the policy in effect, mode and
+  feature locks saved on the spot, the stricter limit set higher up, and a student preview. No-Go pages keep the
+  toolbar for them so the policy can be undone.
+- Keyboard: Alt+R reads or pauses, Alt+K opens or closes the toolbar, Escape closes popups. Shortcuts are off in Safe
+  Exam Browser.
+- Read aloud starts are added to the anonymous usage counters, in batches.
+
 ## 0.3.0
 
 Web services, events and lifecycle.

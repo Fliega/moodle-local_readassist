@@ -2,6 +2,16 @@
 
 Notes for developers and site administrators moving between versions of ReadAssist.
 
+## 0.4.0
+
+- New hook callback on `\core\hook\output\before_footer_html_generation` adds the reading toolbar
+  (`\local_readassist\output\toolbar`, template `local_readassist/toolbar`). The toolbar settings travel in the
+  `data-config` attribute of the host element; `local_readassist/app` is started with its id only.
+- New AMD modules `local_readassist/app`, `local_readassist/tts_engine` and `local_readassist/toolbar_styles`.
+- New config `onlinevoices` in `local_readassist` (default off). No database changes.
+- Page layouts `embedded`, `frametop`, `login`, `maintenance`, `print` and `redirect` never get the toolbar. Content
+  inside an element with `data-readassist-ignore` is never read.
+
 ## 0.3.0
 
 - `resolver::save_rule()` and `resolver::save_site_policy()` now return whether anything changed, and fire

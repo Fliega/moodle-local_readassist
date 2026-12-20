@@ -17,6 +17,21 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 
 ## Features in this release
 
+- **Reading toolbar on every page:** a compact capsule in the corner (Alt+K) reads the page aloud from the first
+  sentence on screen (Alt+R), with sentence and word highlighting that does not change the page, a progress ring,
+  previous and next sentence, five speeds and a voice picker. The spoken sentence is kept on screen; scroll away and
+  a Back to the spoken text button appears. A line spotlight dims everything but the line being read.
+- **Best voice first, offline by default:** natural and premium voices of the device rank ahead of older robotic
+  ones. Voices that send the text to the browser maker are only used when the site allows them.
+- **Speech that reads like a person:** site and course pronunciation rules (whole words, any case), citation marks
+  such as [12] skipped, web addresses read as "web link", English abbreviations read in full (Dr. Smith is Doctor,
+  Oak Dr. is Drive), quoted speech read slightly higher. Text in another language is read with a voice for that
+  language.
+- **Selection and dictionary:** select text to listen to it; double-click a word, or select it and choose Define, for
+  the dictionary card with syllables, IPA, part of speech, definitions, examples, synonyms and a slow pronunciation.
+- **Policy where it applies:** teachers see a shield in the toolbar with the policy cascade of the page, change the
+  mode and feature locks of the activity or course on the spot, and check the result in a student preview. On No-Go
+  pages they still see the toolbar so they can undo it; students see nothing.
 - **Four-tier policy cascade:** Site, Course category (every level), Course and Activity. The site policy is the
   starting point. Once a category, course or activity is Exam-Safe or No-Go, everything inside it can only be made
   stricter.
@@ -61,7 +76,8 @@ accessibility aid during exams) or No-Go, for the whole site, a course category,
 
 | Where | What |
 | --- | --- |
-| Control centre > Site policy | Turn ReadAssist on or off, the site mode, site feature locks, Safe Exam Browser lockdown |
+| Control centre > Site policy | Turn ReadAssist on or off, the site mode, site feature locks, Safe Exam Browser lockdown, online voices |
+| Reading toolbar > shield | Mode and feature locks of the activity, course or category being viewed, with a student preview |
 | Category > More > ReadAssist policy | Mode and feature locks for every course and subcategory inside |
 | Course settings > ReadAssist | Mode and feature locks for the course |
 | Activity settings > ReadAssist | Mode and feature locks for one activity, for example a quiz |
@@ -120,10 +136,12 @@ The plugin tables hold no user ids. Study notes, flashcards and voice settings s
 personal data on the server is the reading language a user picks, kept as a user preference and included in privacy
 exports.
 
+Speech runs in the browser. By default only voices that run on the device are used, so the text being read never
+leaves it. If the site turns on online voices (Control centre > Site policy), browsers may send the text being read to
+their maker's speech service, for example the Natural voices of Microsoft Edge.
+
 ## Roadmap
 
-- Reading toolbar: read aloud with word highlighting that does not change the page, voice ranking, pronunciation
-  rules applied in speech
 - Study tools: key takeaways, bionic reading, speed reading, focus sounds, Anki and Cornell notes exports
 - Moodle App support, quiz question readers, Book chapter auto-advance, course backup and restore of policies
 - Accessibility conformance report and right-to-left layout
