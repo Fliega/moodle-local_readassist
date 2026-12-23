@@ -2,6 +2,14 @@
 
 Notes for developers and site administrators moving between versions of ReadAssist.
 
+## 0.7.1
+
+- Only https addresses are accepted as dictionary source and catalogue URL (`pack_manager::is_valid_url()`). Entries
+  with an http address in an own catalogue are left out. Change the addresses, or copy the source files into the import
+  folder.
+- `pack_builder` takes an optional third argument, the most bytes read from a source after unpacking. No database
+  changes.
+
 ## 0.7.0
 
 - Maturity is beta. No database changes.

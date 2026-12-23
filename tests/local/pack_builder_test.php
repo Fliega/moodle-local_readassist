@@ -154,6 +154,49 @@ final class pack_builder_test extends advanced_testcase {
     }
 
     /**
+     * A source that unpacks to more than the limit is refused and leaves nothing behind.
+     *
+     * @return void
+     */
+    public function test_source_size_limit(): void {
+        $target = sqlite_dict::pack_path('en');
+        $size = filesize(__DIR__ . '/../fixtures/wiktextract_sample.jsonl');
+        try {
+            (new pack_builder('en', null, $size - 1))->build($this->sample_source(), $target);
+            $this->fail('A source over the limit must be refused.');
+        } catch (moodle_exception $e) {
+            $this->assertSame('packsourcetoolarge', $e->errorcode);
+        }
+        $this->assertFileDoesNotExist($target);
+        $this->assertFileDoesNotExist($target . '.part');
+
+        $this->assertSame(3, (new pack_builder('en', null, $size))->build($this->sample_source(), $target)->entries);
+    }
+
+    /**
+     * A line without an end is not read into memory as a whole.
+     *
+     * @return void
+     */
+    public function test_line_length_limit(): void {
+        $path = make_request_directory() . '/line.jsonl.gz';
+        $handle = gzopen($path, 'wb1');
+        for ($written = 0; $written <= pack_builder::MAX_LINE; $written += 1048576) {
+            gzwrite($handle, str_repeat('a', 1048576));
+        }
+        gzclose($handle);
+
+        $target = sqlite_dict::pack_path('en');
+        try {
+            (new pack_builder('en'))->build($path, $target);
+            $this->fail('An overlong line must be refused.');
+        } catch (moodle_exception $e) {
+            $this->assertSame('packsourcelinetoolong', $e->errorcode);
+        }
+        $this->assertFileDoesNotExist($target . '.part');
+    }
+
+    /**
      * A source without entries of the language fails.
      *
      * @return void

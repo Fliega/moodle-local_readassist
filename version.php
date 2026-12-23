@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_readassist';
-$plugin->version = 2026122006;
+$plugin->version = 2026122300;
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 503];
 $plugin->maturity = MATURITY_BETA;
-$plugin->release = '0.7.0';
+$plugin->release = '0.7.1';
