@@ -1,226 +1,186 @@
-# ReadAssist for Moodle (`local_readassist`)
+# ReadAssist for Moodle
 
-[![Moodle Plugin CI](https://github.com/Fliega/moodle-local_readassist/actions/workflows/ci.yml/badge.svg)](https://github.com/Fliega/moodle-local_readassist/actions/workflows/ci.yml)
-![Moodle 4.5 to 5.3+](https://img.shields.io/badge/Moodle-4.5%20to%205.3%2B-f98012)
-![License GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)
+A local plugin that reads Moodle pages aloud and adds a dictionary, reading aids and study tools. Policies control where
+each function may be used, including during exams.
 
-ReadAssist reads Moodle pages aloud and adds reading and study tools for every learner, without cloud services,
-licence fees or API keys. Speech runs on the voices already in the learner's browser, word definitions come from
-dictionary packs stored on your own server, and nothing a learner reads or looks up leaves your site.
+[![CI](https://github.com/Fliega/moodle-local_readassist/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fliega/moodle-local_readassist/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Fliega/moodle-local_readassist?include_prereleases&label=release)](https://github.com/Fliega/moodle-local_readassist/releases)
+![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
+[![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-Teachers and administrators decide where ReadAssist may be used: Full Study, Exam-Safe (read aloud only, as an
-accessibility aid during exams) or No-Go, for the whole site, a course category, a course or a single quiz.
+[Features](#features) · [Compatibility](#compatibility) · [Installation](#installation) ·
+[Feature reference](docs/features.md) · [Dictionary packs](docs/dictionary-packs.md) · [Changelog](CHANGELOG.md) ·
+[Support](SUPPORT.md)
 
-> **Status: beta (0.7.0).** All planned features are in: the policy engine, the control centre, the dictionary
-> packs, the web services, the reading toolbar with read aloud and the dictionary card, the study tools, quiz and Book
-> readers, Moodle App support, backup and restore of policies, the accessibility conformance report and right-to-left
-> layout. Test it on a staging site before you use it in production.
+![Course page with the reading toolbar and a highlighted sentence](docs/screenshots/toolbar.png)
 
-![The reading toolbar reading a course page](docs/screenshots/toolbar.png)
+## Overview
+
+Reading services for websites often process page content on external servers and require a licence or an API key.
+ReadAssist uses the voices that are installed on the learner's device and dictionary data stored on the Moodle server. By
+default, the text being read is not sent to an external service.
+
+Administrators and teachers decide where the functions are available. Each category, course and activity can use the mode
+*Full Study*, *Exam-Safe* (reading aloud and reading display only) or *No-Go*. This makes it possible to offer reading
+aloud as an accommodation in a quiz while the dictionary and the study tools are switched off.
+
+> **Status:** This is a beta release. Test it on a staging site before using it in production.
 
 ## Features
 
-- **Reading toolbar on every page:** a compact capsule in the corner (Alt+K) reads the page aloud from the first
-  sentence on screen (Alt+R), with sentence and word highlighting that does not change the page, a progress ring,
-  previous and next sentence, five speeds and a voice picker. The spoken sentence is kept on screen; scroll away and
-  a Back to the spoken text button appears. A line spotlight dims everything but the line being read.
-- **Best voice first, offline by default:** natural and premium voices of the device rank ahead of older robotic
-  ones. Voices that send the text to the browser maker are only used when the site allows them.
-- **Speech that reads like a person:** site and course pronunciation rules (whole words, any case), citation marks
-  such as [12] skipped, web addresses read as "web link", English abbreviations read in full (Dr. Smith is Doctor,
-  Oak Dr. is Drive), quoted speech read slightly higher. Text in another language is read with a voice for that
-  language.
-![The dictionary card for a selected word](docs/screenshots/dictionary.png)
+### Reading
 
-- **Selection and dictionary:** select text to listen to it; double-click a word, or select it and choose Define, for
-  the dictionary card with syllables, IPA, part of speech, definitions, examples, synonyms and a slow pronunciation.
-- **Study drawer:** the book button opens key points (the most informative sentences, picked in the browser with
-  TF-IDF, each one a link back to its place in the page), an outline of the headings, flashcards, and the reading
-  display. The drawer shows how long the page takes to read and to listen to.
-![The study drawer with the key points of the page](docs/screenshots/study.png)
+- Reading toolbar with sentence and word highlighting, five speeds, voice selection and a line spotlight
+- Pronunciation rules for the site and for courses
+- Reader for quiz questions, and a Book reader that continues with the next chapter
+- Reading player in the Moodle App
+- Fonts for easier reading, wider text spacing, colour tints, bionic reading and a speed reader
 
-- **Reading display:** Atkinson Hyperlegible or OpenDyslexic, wider text spacing (WCAG 1.4.12) and seven colour
-  tints over the page, for the content area only. Also on in Exam-Safe mode, as an accessibility aid.
-- **Bionic reading, speed reading and focus sound:** stronger first letters drawn without changing the page; a speed
-  reader (RSVP) from 250 to 750 words per minute with a fixed focus letter; brown noise made in the browser.
-- **Flashcards and exports, kept on the device:** Add card from the selection or the dictionary card saves the word,
-  its definition and the sentence around it in the browser, per course. Export them as an Anki deck (.csv) or as
-  Cornell notes (.md) with the outline and key points. Nothing is sent to the server.
-- **Quiz questions one at a time:** on quiz attempt and review pages every question gets a Listen button next to its
-  number. It reads the question number, the question text and the answer options in order, and pauses and resumes.
-  Read aloud stays available in Exam-Safe mode, so a quiz can allow it as an accommodation while the study tools stay
-  off.
-- **Book chapters that lead on:** on a Book chapter only the chapter is read, not the navigation around it. At the
-  end of a chapter a five second countdown opens the next chapter the learner can see, with a Stay here button, and
-  the next chapter goes on reading. Where the browser does not let a new page speak on its own, play asks for one
-  press.
-- **Moodle App:** a reading player docks above the tab bar on course and activity pages in the official app. It
-  reads the formatted text of the page (pages, Book chapters, quiz questions) with the voices of the device, with
-  the same pronunciation rules and policy as the site, and opens a study sheet with key points, the dictionary for a
-  selected word, wider text spacing and colour tints. The ReadAssist item in the app menu turns the player on or off
-  for the device. The Android app has no speech in its web view, so there the play button opens the page in the
-  browser of the device, logged in, where the toolbar reads it.
-- **Backup, restore and duplication:** course backups carry the course policy, the course pronunciation rules and the
-  policy of every activity, such as an Exam-Safe quiz. Restoring into a new course, or into an existing course with
-  its settings overwritten, brings them back; duplicated activities keep their policy. A rule the course already has
-  is not added twice, and nothing is restored for users who may not set ReadAssist policies there.
-- **Policy where it applies:** teachers see a shield in the toolbar with the policy cascade of the page, change the
-  mode and feature locks of the activity or course on the spot, and check the result in a student preview. On No-Go
-  pages they still see the toolbar so they can undo it; students see nothing.
-![The policy drawer of a quiz, opened from the shield of the toolbar](docs/screenshots/policy.png)
+### Studying
 
-- **Four-tier policy cascade:** Site, Course category (every level), Course and Activity. The site policy is the
-  starting point. Once a category, course or activity is Exam-Safe or No-Go, everything inside it can only be made
-  stricter.
-- **Feature locks:** turn off the dictionary, key takeaways, bionic reading or exports one by one while Full Study
-  stays on. Locks set higher up stay on further down.
-- **Safe Exam Browser lockdown:** pages opened in Safe Exam Browser always get Exam-Safe mode, with keyboard
-  shortcuts and downloads off.
-- **Policy where teachers already work:** a ReadAssist section in the course settings form and in every activity
-  settings form, and a ReadAssist policy page in the category settings menu.
-- **Control centre** (Site administration > Plugins > Local plugins > ReadAssist control centre): a readiness strip
-  with the next recommended step, every category, course and activity policy on one page, the site policy, site
-  pronunciation rules, and the installed dictionary packs.
-- **Pronunciation rules:** words or patterns that read aloud says differently, for one language or all of them.
-- **Dictionary packs built on your server:** pick a language and Moodle downloads the open Wiktionary data published
-  by [kaikki.org](https://kaikki.org/) and builds a compact SQLite pack in the background: definitions, examples,
-  IPA, syllables, synonyms, and inflected forms that lead to their base form (studying to study). No pack host,
-  account or API key. Servers without internet access upload the source file or copy it into the import folder.
-  Installed packs are rebuilt every month so they follow Wiktionary.
-- **Web services checked on the server:** word lookup, policy changes from the page, and usage counting. A lookup on
-  an Exam-Safe or No-Go page, in Safe Exam Browser or where the dictionary is locked is refused, whatever the page
-  sends.
-- **Course pronunciation rules:** teachers add their own rules in the course (More > ReadAssist pronunciation), on top
-  of the site rules.
-- **Anonymous usage totals:** read aloud plays, dictionary lookups and study tool uses per course and day, shown on
-  the Usage tab of the control centre. Counters are deleted after 400 days.
-- **Clean up on delete:** policies, pronunciation rules and counters go with the category, course or activity they
-  belong to. Policy changes are logged.
-- **Accessibility conformance report:** the Compliance tab of the control centre shows a report in the VPAT 2.5
-  format (WCAG 2.2 edition) for the ReadAssist interface, every level A and AA criterion with remarks, next to the
-  settings of your site that matter for accessibility and data protection (online voices, the student role, Safe
-  Exam Browser lockdown, dictionary pack licences, counter retention). Download it as an HTML document for
-  procurement files.
-- **Right-to-left languages:** the toolbar, drawers and Moodle App player mirror for Arabic, Hebrew and other
-  right-to-left languages, and text in another direction than the page is shown in its own direction.
+- Dictionary card with definitions, IPA, syllables, examples and synonyms
+- Study drawer with key points and an outline of the page
+- Flashcards stored in the browser, with export for Anki and as Cornell notes
 
-## Requirements
+### Administration
 
-- Moodle 4.5 LTS or later (tested up to 5.3 and Moodle main).
-- PHP 8.1 or later. The PHP `sqlite3` extension is needed for word definitions only.
+- Policies for site, category, course and activity; lower tiers can only be stricter once a tier is Exam-Safe or No-Go
+- Separate locks for the dictionary, key points, bionic reading and exports
+- Exam-Safe mode in Safe Exam Browser
+- Control centre with policies, pronunciation rules, dictionary packs and anonymous usage totals
+- Accessibility conformance report in the VPAT 2.5 format, with download
+- Support for right-to-left languages
+
+The [feature reference](docs/features.md) describes all functions in detail.
+
+## Screenshots
+
+**Dictionary card for a selected word**
+
+![Dictionary card with definition and pronunciation of a word](docs/screenshots/dictionary.png)
+
+**Study drawer with key points**
+
+![Study drawer with the key points of the page](docs/screenshots/study.png)
+
+**Policy of a quiz**
+
+![Policy drawer of a quiz with modes and feature locks](docs/screenshots/policy.png)
+
+**Accessibility conformance report and site checks**
+
+![Compliance tab of the control centre](docs/screenshots/compliance.png)
+
+## Compatibility
+
+| | |
+| --- | --- |
+| Component | `local_readassist` |
+| Install path | `local/readassist` |
+| Moodle | 4.5 LTS to 5.3 LTS |
+| PHP | 8.1 or later, as required by the Moodle release |
+| Databases | PostgreSQL and MariaDB (tested) |
+| Release | 0.7.1 (beta) |
+| Dependencies | None. PHP extensions `sqlite3` and `zlib` for dictionary packs |
 
 ## Installation
 
-1. Download the zip of the latest release, or clone this repository into `local/readassist` (`public/local/readassist`
-   on Moodle 5.1 and later).
-2. Visit Site administration > Notifications to finish the installation.
-3. Open Site administration > Plugins > Local plugins > ReadAssist control centre.
+1. Download the ZIP file from the [releases page](https://github.com/Fliega/moodle-local_readassist/releases) and upload
+   it under *Site administration > Plugins > Install plugins*. Alternatively, copy the plugin to `local/readassist`
+   (`public/local/readassist` in Moodle 5.1 and later).
+2. Open *Site administration > Notifications* and complete the installation.
+3. Open *Site administration > Plugins > Local plugins > ReadAssist control centre*.
+4. For word definitions, install a [dictionary pack](docs/dictionary-packs.md). This requires cron and the PHP extensions
+   `sqlite3` and `zlib`.
 
 ## Configuration
 
-| Where | What |
+| Location | Options |
 | --- | --- |
-| Control centre > Site policy | Turn ReadAssist on or off, the site mode, site feature locks, Safe Exam Browser lockdown, online voices |
-| Reading toolbar > shield | Mode and feature locks of the activity, course or category being viewed, with a student preview |
-| Category > More > ReadAssist policy | Mode and feature locks for every course and subcategory inside |
-| Course settings > ReadAssist | Mode and feature locks for the course |
-| Activity settings > ReadAssist | Mode and feature locks for one activity, for example a quiz |
-| Control centre > Pronunciation | Site pronunciation rules |
-| Course > More > ReadAssist pronunciation | Pronunciation rules of one course |
+| Control centre > Site policy | Switch ReadAssist on or off, site mode, locks, Safe Exam Browser, online voices |
+| Control centre > Pronunciation | Pronunciation rules of the site |
+| Control centre > Dictionary packs | Install, rebuild and delete packs, own sources, catalogue URL, monthly updates |
 | Control centre > Usage | Anonymous usage totals of the last 30 days |
-| Control centre > Dictionary packs | Install, rebuild and delete packs, build from your own URL or file, catalogue URL, monthly updates |
-| Control centre > Compliance | Accessibility conformance report and site checks, with download |
+| Control centre > Compliance | Accessibility conformance report and site checks |
+| Category > More > ReadAssist policy | Mode and locks for all courses and subcategories |
+| Course settings > ReadAssist | Mode and locks for the course |
+| Course > More > ReadAssist pronunciation | Pronunciation rules of the course |
+| Activity settings > ReadAssist | Mode and locks for one activity |
+| Reading toolbar > shield | Mode and locks of the current activity, course or category, with a student preview |
 
 ## Capabilities
 
-| Capability | Default roles | Allows |
+| Capability | Default roles | Purpose |
 | --- | --- | --- |
-| `local/readassist:use` | Guest, Authenticated user, Student, Teacher, Editing teacher, Manager | Using ReadAssist |
-| `local/readassist:configurecourse` | Editing teacher, Manager | Setting the policy of courses and activities |
-| `local/readassist:managesite` | Manager | The control centre and category policies |
-
-## Data stored
-
-| Table | Contents |
-| --- | --- |
-| `local_readassist_policy` | One row per category, course or activity with its own policy: mode and feature locks |
-| `local_readassist_pron` | Pronunciation rules of the site or a course |
-| `local_readassist_stats` | Anonymous daily usage totals per course, with no user ids |
-
-Dictionary packs are files in `$CFG->dataroot/readassist/dict/`, outside the database. Source files wait in
-`$CFG->dataroot/readassist/import/`. Uninstalling the plugin removes both folders.
-
-## Dictionary packs
-
-1. Open Control centre > Dictionary packs and click **Install** next to a language. The next cron run downloads the
-   source and builds the pack; the tab shows the progress. Simple English builds in a few minutes; the full English
-   Wiktionary download is about 3 GB and takes a few hours.
-2. The list of sources is `dictionaries.json` in this plugin. A newer copy is read once a day from the catalogue URL
-   (by default this repository), so new sources appear without a plugin upgrade. Clear the URL to use only the
-   bundled list.
-3. **Build from your own source** takes any JSON Lines file made by
-   [wiktextract](https://github.com/tatuylonen/wiktextract), gzip compressed or not, from an https URL, an upload, or a file
-   copied into the import folder (for files over the upload limit and servers without internet access).
-4. The PHP `sqlite3` and `zlib` extensions are needed. Downloads follow the site HTTP security settings and need
-   about three times the download size in free disk space while the pack is built. Downloads over 20 GB and sources
-   over 100 GB unpacked are refused, and 500 MB of disk space always stay free.
-
-Dictionary data comes from Wiktionary and is available under CC BY-SA 4.0 and the GFDL. Each pack keeps the name and
-address of its source.
+| `local/readassist:use` | Guest, authenticated user, student, teachers, manager | Use ReadAssist |
+| `local/readassist:configurecourse` | Editing teacher, manager | Set the policy of courses and activities |
+| `local/readassist:managesite` | Manager | Control centre and category policies |
 
 ## Web services
 
-| Function | Use |
-| --- | --- |
-| `local_readassist_lookup_word` | Looks a word up in the pack of the reading language. Refused where the policy turns the dictionary off. Also in the Moodle App service |
-| `local_readassist_save_policy` | Sets the mode and locks of a category (`managesite`), course or activity (`configurecourse`) and returns the policy now in effect |
-| `local_readassist_record_usage` | Adds read aloud (`tts`) or study tool (`study`) uses, up to 100 per call, to the course counters. Also in the Moodle App service |
-| `local_readassist_get_reading_config` | Policy, reading language, pronunciation rules and web address of a course or activity, for the reading player of the Moodle App. In the Moodle App service |
+| Function | Purpose | Moodle App |
+| --- | --- | --- |
+| `local_readassist_lookup_word` | Look up a word in the pack of the reading language | Yes |
+| `local_readassist_get_reading_config` | Policy, language, pronunciation rules and address of a course or activity | Yes |
+| `local_readassist_record_usage` | Add read aloud (`tts`) or study tool (`study`) uses, up to 100 per call, to the counters | Yes |
+| `local_readassist_save_policy` | Set the policy of a category (`managesite`), course or activity (`configurecourse`) | No |
 
-## Privacy
+The server checks the policy on every lookup. Requests are refused on Exam-Safe and No-Go pages, in Safe Exam Browser, and
+where the dictionary is locked.
 
-The plugin tables hold no user ids. Study notes, flashcards and voice settings stay in the learner's browser. The only
-personal data on the server is the reading language a user picks, kept as a user preference and included in privacy
-exports.
+## Security and privacy
 
-The Moodle App keeps the player settings (on or off, spacing, tint, speed) on the device.
+- Speech is produced in the browser. By default, only voices that run on the device are used.
+- When the site allows online voices, browsers may send the text being read to the speech service of their maker, for
+  example for the Natural voices of Microsoft Edge.
+- Flashcards, study notes and voice settings stay in the browser of the learner. The Moodle App keeps the player settings
+  on the device.
+- The plugin tables contain policies, pronunciation rules and daily usage totals per course. They hold no user ids.
+- The only personal data on the server is the reading language selected by a user. It is stored as a user preference and
+  included in privacy exports.
+- The server connects to kaikki.org or another configured source to build dictionary packs, and to GitHub for the
+  catalogue. Only https addresses are accepted.
 
-Speech runs in the browser. By default only voices that run on the device are used, so the text being read never
-leaves it. If the site turns on online voices (Control centre > Site policy), browsers may send the text being read to
-their maker's speech service, for example the Natural voices of Microsoft Edge.
+## Backup and restore
+
+Course backups contain the course policy, the course pronunciation rules and the policy of each activity. They are restored
+into new courses, and into existing courses when their settings are overwritten. Duplicated activities keep their policy.
+Existing pronunciation rules are not added twice. Nothing is restored for users who may not set ReadAssist policies.
 
 ## Accessibility
 
-ReadAssist aims at WCAG 2.2 level AA. The Compliance tab of the control centre holds the full conformance report.
-Known gaps: Listen, Define and Add card start from a text selection, which keyboard users make with caret browsing
-(2.1.1), and the toolbar, fixed to a lower corner, can cover a focused page element behind it (2.4.11).
+The target is WCAG 2.2 level AA. The Compliance tab of the control centre contains the full conformance report. Two
+criteria are partially supported:
 
-![The compliance tab with the site checks](docs/screenshots/compliance.png)
+- **2.1.1 Keyboard:** Listen, Define and Add card start from a text selection. Keyboard users need caret browsing for it.
+- **2.4.11 Focus Not Obscured:** the toolbar in the lower corner can cover a focused element of the page.
+
+## Known limitations
+
+- The available voices and their quality depend on the browser and the device.
+- The Android version of the Moodle App cannot speak in its web view. The page opens in the browser of the device instead.
+- After an automatic change to the next Book chapter, some browsers require one press of the play button.
+- Flashcards are stored per browser and are not transferred between devices.
+- Large dictionary packs need considerable disk space and time, see [Dictionary packs](docs/dictionary-packs.md).
 
 ## Roadmap
 
-- Speech inside the Android app, once its web view can speak
-- Keyboard command to look up the word at the reading position
+- Speech in the Android app when its web view supports it
+- Keyboard command for looking up the word at the reading position
 - Submission to the Moodle plugins directory
 
-## Running the tests
+## Support and contributing
 
-From the Moodle root:
-
-```bash
-vendor/bin/phpunit --testsuite local_readassist_testsuite
-vendor/bin/behat --config <behat dataroot>/behatrun/behat/behat.yml --tags=@local_readassist
-```
+- Questions, bug reports and feature requests: [SUPPORT.md](SUPPORT.md)
+- Security problems: [SECURITY.md](SECURITY.md)
+- Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Version history: [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 
-Copyright 2026 Fliega ([github.com/Fliega](https://github.com/Fliega)).
+Copyright 2026 [Fliega](https://github.com/Fliega). Licensed under the [GNU General Public License v3 or later](LICENSE).
+Provided without warranty; use at your own risk.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
-License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
-version. See [LICENSE](LICENSE).
-
-The bundled fonts in `fonts/` are licensed under the SIL Open Font License 1.1: Atkinson Hyperlegible (Braille
-Institute of America) and OpenDyslexic (Abbie Gonzalez). Their licence texts are next to them.
-
-Use at your own risk.
+The fonts in `fonts/` are licensed under the SIL Open Font License 1.1: Atkinson Hyperlegible (Braille Institute of
+America) and OpenDyslexic (Abbie Gonzalez). Their licence texts are stored next to them. Dictionary data from Wiktionary is
+available under CC BY-SA 4.0 and the GFDL.
