@@ -47,6 +47,15 @@ final class pack_builder {
     /** @var int Source lines read between two progress reports. */
     private const PROGRESS_EVERY = 25000;
 
+    /** @var int Longest source line accepted, in bytes. */
+    public const MAX_LINE = 16 * 1024 * 1024;
+
+    /** @var int Most bytes read from a source, counted after unpacking. The largest known source has about 25 GB. */
+    public const MAX_SOURCE = 100 * 1024 * 1024 * 1024;
+
+    /** @var int Bytes read at once. */
+    private const CHUNK = 65536;
+
     /** @var int Most senses kept per entry. */
     private const MAX_SENSES = 12;
 
@@ -80,15 +89,26 @@ final class pack_builder {
     /** @var callable|null Progress callback. */
     private $progress;
 
+    /** @var int Most bytes read from the source. */
+    private int $maxsource;
+
+    /** @var int Bytes read from the source so far. */
+    private int $bytes = 0;
+
+    /** @var string Folder the pack is written to. */
+    private string $dir = '';
+
     /**
      * Creates a builder for one language.
      *
      * @param string $langcode Wiktionary language code of the entries to keep, such as en or de.
      * @param callable|null $progress Called with the counters now and then while the build runs.
+     * @param int $maxsource Most bytes read from the source, counted after unpacking.
      */
-    public function __construct(string $langcode, ?callable $progress = null) {
+    public function __construct(string $langcode, ?callable $progress = null, int $maxsource = self::MAX_SOURCE) {
         $this->langcode = $langcode;
         $this->progress = $progress;
+        $this->maxsource = $maxsource;
     }
 
     /**
@@ -98,7 +118,8 @@ final class pack_builder {
      * @param string $target Pack file to create or replace.
      * @param array $meta Extra build details to store in the pack, name => value.
      * @return stdClass Counters: lines, words, entries and forms.
-     * @throws moodle_exception When the source cannot be read or holds no entry of the language.
+     * @throws moodle_exception When the source cannot be read, is too large or holds no entry of the language, or when
+     *     the disk is almost full.
      */
     public function build(string $source, string $target, array $meta = []): stdClass {
         if (!sqlite_dict::is_supported()) {
@@ -110,6 +131,8 @@ final class pack_builder {
         }
 
         $partial = $target . '.part';
+        $this->dir = dirname($target);
+        $this->bytes = 0;
         $this->counts = ['lines' => 0, 'words' => 0, 'entries' => 0, 'forms' => 0];
         try {
             $this->open($partial);
@@ -177,10 +200,11 @@ final class pack_builder {
      *
      * @param resource $handle Open gzip stream.
      * @return void
+     * @throws moodle_exception When the source or one of its lines is too large.
      */
     private function read($handle): void {
         $needle = '"' . $this->langcode . '"';
-        while (($line = gzgets($handle)) !== false) {
+        while (($line = $this->read_line($handle)) !== null) {
             $this->counts['lines']++;
             if ($this->counts['lines'] % self::PROGRESS_EVERY === 0 && $this->progress) {
                 ($this->progress)((object)$this->counts);
@@ -196,6 +220,33 @@ final class pack_builder {
             $this->counts['words']++;
             $this->add($data);
         }
+    }
+
+    /**
+     * Reads one line of the source.
+     *
+     * A small file can unpack to any size, so the length of a line and of the whole source are limited.
+     *
+     * @param resource $handle Open gzip stream.
+     * @return string|null Null at the end of the source.
+     * @throws moodle_exception When the source or the line is too large.
+     */
+    private function read_line($handle): ?string {
+        $line = '';
+        while (($part = gzgets($handle, self::CHUNK)) !== false) {
+            $line .= $part;
+            $this->bytes += strlen($part);
+            if ($this->bytes > $this->maxsource) {
+                throw new moodle_exception('packsourcetoolarge', 'local_readassist', '', display_size($this->maxsource));
+            }
+            if (strlen($line) > self::MAX_LINE) {
+                throw new moodle_exception('packsourcelinetoolong', 'local_readassist', '', display_size(self::MAX_LINE));
+            }
+            if (str_ends_with($part, "\n")) {
+                break;
+            }
+        }
+        return $line === '' ? null : $line;
     }
 
     /**
@@ -396,12 +447,16 @@ final class pack_builder {
      * Commits the open transaction once it holds a full batch.
      *
      * @return void
+     * @throws moodle_exception When the disk is almost full.
      */
     private function written(): void {
         if (++$this->pending >= self::BATCH) {
             $this->db->exec('COMMIT');
             $this->db->exec('BEGIN');
             $this->pending = 0;
+            if ($problem = pack_manager::space_problem(@disk_free_space($this->dir))) {
+                throw $problem;
+            }
         }
     }
 

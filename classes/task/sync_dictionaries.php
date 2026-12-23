@@ -59,6 +59,10 @@ class sync_dictionaries extends scheduled_task {
                 $queued = pack_manager::queue_rebuild($lang);
                 mtrace('ReadAssist: ' . $lang . ($queued ? ' rebuild queued.' : ' was built from a file, skipped.'));
             } catch (moodle_exception $e) {
+                if ($e->errorcode === 'packinvalidurl') {
+                    // The source has to be changed by hand, so the reason is shown with the pack as well.
+                    pack_manager::set_status($lang, pack_manager::STATE_FAILED, ['message' => $e->getMessage()]);
+                }
                 mtrace('ReadAssist: ' . $lang . ' skipped: ' . $e->getMessage());
             }
         }

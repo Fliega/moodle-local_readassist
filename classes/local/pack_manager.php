@@ -59,6 +59,12 @@ final class pack_manager {
     /** @var int Free disk space wanted per byte of download: the download, the pack and room to spare. */
     private const SPACE_FACTOR = 3;
 
+    /** @var int Largest download accepted, in bytes. The largest known source has about 3 GB. */
+    public const MAX_DOWNLOAD = 20 * 1024 * 1024 * 1024;
+
+    /** @var int Free disk space that downloads and builds leave untouched, in bytes. */
+    public const MIN_FREE = 500 * 1024 * 1024;
+
     /** @var string[] File extensions accepted as sources. */
     public const SOURCE_EXTENSIONS = ['.jsonl.gz', '.jsonl', '.json.gz'];
 
@@ -317,7 +323,7 @@ final class pack_manager {
      * @param string $lang Language code of the pack, used in the file name.
      * @param callable|null $progress Called with the bytes downloaded so far, at most every few seconds.
      * @return string Absolute path of the downloaded file.
-     * @throws moodle_exception When the download fails or the disk is too full.
+     * @throws moodle_exception When the download fails or is too large, or the disk is too full.
      */
     public static function download(string $url, string $lang, ?callable $progress = null): string {
         if (!self::is_valid_url($url)) {
@@ -328,6 +334,7 @@ final class pack_manager {
 
         $path = $dir . '/.download-' . $lang . '-' . time() . (str_ends_with($url, '.gz') ? '.jsonl.gz' : '.jsonl');
         $curl = new curl();
+        $problem = null;
         $result = $curl->download_one($url, null, [
             'filepath' => $path,
             'CURLOPT_FOLLOWLOCATION' => 1,
@@ -335,12 +342,19 @@ final class pack_manager {
             'CURLOPT_CONNECTTIMEOUT' => 30,
             'CURLOPT_TIMEOUT' => 12 * HOURSECS,
             'CURLOPT_NOPROGRESS' => 0,
-            'CURLOPT_PROGRESSFUNCTION' => self::progress_reporter($progress),
+            'CURLOPT_PROGRESSFUNCTION' => self::progress_reporter($progress, $dir, $problem),
         ]);
-        $code = (int)($curl->get_info()['http_code'] ?? 0);
-        if ($result !== true || $code !== 200 || !is_file($path) || filesize($path) === 0) {
+        $info = $curl->get_info();
+        $code = (int)($info['http_code'] ?? 0);
+        if (!$problem && !self::is_secure_response($info)) {
+            $problem = new moodle_exception('packinvalidurl', 'local_readassist');
+        }
+        if ($problem || $result !== true || $code !== 200 || !is_file($path) || filesize($path) === 0) {
             if (file_exists($path)) {
                 unlink($path);
+            }
+            if ($problem) {
+                throw $problem;
             }
             $reason = is_string($result) && $result !== '' ? $result : 'HTTP ' . $code;
             throw new moodle_exception('packdownloadfailed', 'local_readassist', '', s($reason));
@@ -370,14 +384,53 @@ final class pack_manager {
     }
 
     /**
-     * Wraps a progress callback for curl, so that it runs at most every ten seconds.
+     * Whether an answer came from an https address, also after redirects.
+     *
+     * @param array $info Details of the request from curl.
+     * @return bool True as well when the request was not made, so that the error of the request is reported.
+     */
+    public static function is_secure_response(array $info): bool {
+        $url = (string)($info['url'] ?? '');
+        return $url === '' || stripos($url, 'https://') === 0;
+    }
+
+    /**
+     * Returns the reason to stop writing when the disk is almost full.
+     *
+     * @param float|false $free Free bytes, or false when unknown.
+     * @return moodle_exception|null
+     */
+    public static function space_problem(float|false $free): ?moodle_exception {
+        if ($free === false || $free >= self::MIN_FREE) {
+            return null;
+        }
+        return new moodle_exception('packdiskfull', 'local_readassist', '', display_size(self::MIN_FREE));
+    }
+
+    /**
+     * Creates the curl progress function of a download.
+     *
+     * It stops downloads that are too large or fill the disk, whatever size the server announced, and runs the progress
+     * callback at most every ten seconds.
      *
      * @param callable|null $progress Called with the bytes downloaded and the total, when known.
+     * @param string $dir Folder the file is saved in.
+     * @param moodle_exception|null $problem Set to the reason when the download is stopped.
      * @return callable Curl progress function.
      */
-    private static function progress_reporter(?callable $progress): callable {
+    public static function progress_reporter(?callable $progress, string $dir, ?moodle_exception &$problem): callable {
         $lastreport = 0;
-        return function ($handle, $total, $done) use ($progress, &$lastreport): int {
+        $lastcheck = 0;
+        return function ($handle, $total, $done) use ($progress, $dir, &$problem, &$lastreport, &$lastcheck): int {
+            if (max($total, $done) > self::MAX_DOWNLOAD) {
+                $problem = new moodle_exception('packsourcetoolarge', 'local_readassist', '', display_size(self::MAX_DOWNLOAD));
+            } else if (time() !== $lastcheck) {
+                $lastcheck = time();
+                $problem = self::space_problem(@disk_free_space($dir));
+            }
+            if ($problem) {
+                return 1;
+            }
             if ($progress && $done > 0 && time() - $lastreport >= 10) {
                 $lastreport = time();
                 $progress((int)$done, (int)$total);
@@ -387,7 +440,7 @@ final class pack_manager {
     }
 
     /**
-     * Whether a URL can be used as a source: a full http or https address.
+     * Whether a URL can be used as a source: a full https address, so that nobody can change the data on its way.
      *
      * The site's HTTP security settings are applied when the file is downloaded, so that the catalogue still shows on
      * servers that cannot resolve or reach the source.
@@ -396,7 +449,7 @@ final class pack_manager {
      * @return bool
      */
     public static function is_valid_url(string $url): bool {
-        return (bool)preg_match('~^https?://[^\s/?#]+\.[^\s/?#]+~i', $url) && clean_param($url, PARAM_URL) === $url;
+        return (bool)preg_match('~^https://[^\s/?#]+\.[^\s/?#]+~i', $url) && clean_param($url, PARAM_URL) === $url;
     }
 
     /**

@@ -370,6 +370,9 @@ final class cockpit {
         if (!sqlite_dict::is_supported()) {
             $out .= html_writer::div(get_string('packsnosqlite', 'local_readassist'), 'alert alert-warning');
         }
+        if (!pack_catalog::is_manifest_url_valid()) {
+            $out .= html_writer::div(get_string('manifesturlinsecure', 'local_readassist'), 'alert alert-danger');
+        }
         $out .= self::disclosure(get_string('packsettings', 'local_readassist'), $settingsform);
 
         $out .= html_writer::tag('h3', get_string('packsinstalled', 'local_readassist'), ['class' => 'h5 mt-4']);

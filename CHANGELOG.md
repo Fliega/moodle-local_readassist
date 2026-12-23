@@ -2,6 +2,16 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.7.1
+
+Security.
+
+- Dictionary sources and the catalogue URL must use https, also after a redirect. A pack that was installed from an
+  http address keeps working, but it is no longer rebuilt: the Rebuild button and the monthly task report that the
+  address is not accepted. An http catalogue URL is not read any more and the Dictionary packs tab says so.
+- Downloads stop above 20 GB, builds stop above 100 GB of unpacked data or at a line longer than 16 MB, and both stop
+  when less than 500 MB of disk space is free. The installed pack stays in place when a build is stopped.
+
 ## 0.7.0
 
 Compliance and release. First beta.

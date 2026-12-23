@@ -159,10 +159,11 @@ Dictionary packs are files in `$CFG->dataroot/readassist/dict/`, outside the dat
    (by default this repository), so new sources appear without a plugin upgrade. Clear the URL to use only the
    bundled list.
 3. **Build from your own source** takes any JSON Lines file made by
-   [wiktextract](https://github.com/tatuylonen/wiktextract), gzip compressed or not, from a URL, an upload, or a file
+   [wiktextract](https://github.com/tatuylonen/wiktextract), gzip compressed or not, from an https URL, an upload, or a file
    copied into the import folder (for files over the upload limit and servers without internet access).
 4. The PHP `sqlite3` and `zlib` extensions are needed. Downloads follow the site HTTP security settings and need
-   about three times the download size in free disk space while the pack is built.
+   about three times the download size in free disk space while the pack is built. Downloads over 20 GB and sources
+   over 100 GB unpacked are refused, and 500 MB of disk space always stay free.
 
 Dictionary data comes from Wiktionary and is available under CC BY-SA 4.0 and the GFDL. Each pack keeps the name and
 address of its source.

@@ -180,6 +180,7 @@ final class pack_manager_test extends advanced_testcase {
             ['en', 'en', []],
             ['en', 'en', ['url' => 'https://example.com/a.jsonl.gz', 'file' => 'a.jsonl.gz']],
             ['en', 'en', ['url' => 'file:///etc/passwd']],
+            ['en', 'en', ['url' => 'http://example.com/a.jsonl.gz']],
             ['en', 'en', ['file' => '../../config.php']],
             ['en', 'en', ['file' => 'missing.jsonl.gz']],
         ];
@@ -192,6 +193,71 @@ final class pack_manager_test extends advanced_testcase {
             }
         }
         $this->assertSame([], task_manager::get_adhoc_tasks(build_pack::class));
+    }
+
+    /**
+     * Only full https addresses are sources, and a redirect must not lead away from https.
+     *
+     * @return void
+     */
+    public function test_https_only(): void {
+        $this->assertTrue(pack_manager::is_valid_url('https://example.com/a.jsonl.gz'));
+        $this->assertFalse(pack_manager::is_valid_url('http://example.com/a.jsonl.gz'));
+        $this->assertFalse(pack_manager::is_valid_url('https://localhost'));
+
+        $this->assertTrue(pack_manager::is_secure_response(['url' => 'https://example.com/a.jsonl.gz']));
+        $this->assertFalse(pack_manager::is_secure_response(['url' => 'http://example.com/a.jsonl.gz']));
+
+        $this->expectException(moodle_exception::class);
+        $this->expectExceptionMessage(get_string('packinvalidurl', 'local_readassist'));
+        pack_manager::download('http://example.com/a.jsonl.gz', 'en');
+    }
+
+    /**
+     * A download is stopped when it gets too large, whether or not the server announced the size.
+     *
+     * @return void
+     */
+    public function test_download_limits(): void {
+        $problem = null;
+        $reported = [];
+        $report = pack_manager::progress_reporter(function (int $done, int $total) use (&$reported): void {
+            $reported[] = [$done, $total];
+        }, make_request_directory(), $problem);
+        $this->assertSame(0, $report(null, 0, 1000));
+        $this->assertNull($problem);
+        $this->assertSame([[1000, 0]], $reported);
+
+        $this->assertSame(1, $report(null, 0, pack_manager::MAX_DOWNLOAD + 1));
+        $this->assertSame('packsourcetoolarge', $problem->errorcode);
+        $problem = null;
+        $this->assertSame(1, $report(null, pack_manager::MAX_DOWNLOAD + 1, 0));
+        $this->assertSame('packsourcetoolarge', $problem->errorcode);
+
+        $this->assertNull(pack_manager::space_problem(false));
+        $this->assertNull(pack_manager::space_problem((float)pack_manager::MIN_FREE));
+        $this->assertSame('packdiskfull', pack_manager::space_problem(pack_manager::MIN_FREE - 1.0)->errorcode);
+    }
+
+    /**
+     * A catalogue URL saved with http is not read any more, and the dictionary packs tab says why.
+     *
+     * @return void
+     */
+    public function test_insecure_catalog_url(): void {
+        $this->setAdminUser();
+        $warning = get_string('manifesturlinsecure', 'local_readassist');
+        $this->assertTrue(pack_catalog::is_manifest_url_valid());
+        $this->assertStringNotContainsString($warning, \local_readassist\output\cockpit::packs('', ''));
+
+        set_config('manifesturl', 'http://example.com/catalogue.json', 'local_readassist');
+        set_config('manifestfetched', time(), 'local_readassist');
+        set_config('manifestcache', json_encode(['packs' => [
+            ['id' => 'xx-old', 'lang' => 'de', 'url' => 'https://example.com/de.jsonl.gz'],
+        ]]), 'local_readassist');
+        $this->assertFalse(pack_catalog::is_manifest_url_valid());
+        $this->assertArrayNotHasKey('xx-old', pack_catalog::get_catalog());
+        $this->assertStringContainsString($warning, \local_readassist\output\cockpit::packs('', ''));
     }
 
     /**
@@ -299,5 +365,32 @@ final class pack_manager_test extends advanced_testcase {
         $tasks = task_manager::get_adhoc_tasks(build_pack::class);
         $this->assertCount(1, $tasks);
         $this->assertSame('https://example.com/sample.jsonl.gz', reset($tasks)->get_custom_data()->url);
+    }
+
+    /**
+     * A pack installed from an http address stays installed, and the monthly task shows why it is not rebuilt.
+     *
+     * @return void
+     */
+    public function test_sync_reports_insecure_source(): void {
+        if (!sqlite_dict::is_supported()) {
+            $this->markTestSkipped('The PHP sqlite3 extension is not enabled.');
+        }
+        make_writable_directory(resolver::get_dictionary_dir());
+        (new pack_builder('en'))->build(__DIR__ . '/../fixtures/wiktextract_sample.jsonl', sqlite_dict::pack_path('en'), [
+            'sourcename' => 'Sample',
+            'sourceurl' => 'http://example.com/sample.jsonl.gz',
+        ]);
+
+        ob_start();
+        (new sync_dictionaries())->execute();
+        $log = (string)ob_get_clean();
+
+        $message = get_string('packinvalidurl', 'local_readassist');
+        $this->assertStringContainsString($message, $log);
+        $this->assertSame([], task_manager::get_adhoc_tasks(build_pack::class));
+        $this->assertSame(pack_manager::STATE_FAILED, pack_manager::get_status('en')->state);
+        $this->assertSame($message, pack_manager::get_status('en')->message);
+        $this->assertSame('study', sqlite_dict::lookup('study', 'en')['headword']);
     }
 }

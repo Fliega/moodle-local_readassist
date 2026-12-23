@@ -40,6 +40,9 @@ final class pack_catalog {
     /** @var int Seconds a fetched catalogue is kept. */
     private const MANIFEST_TTL = DAYSECS;
 
+    /** @var int Largest catalogue accepted, in bytes. */
+    private const MANIFEST_MAX = 5 * 1024 * 1024;
+
     /** @var int Seconds to wait before trying a catalogue URL again after it failed. */
     private const MANIFEST_RETRY = HOURSECS;
 
@@ -78,6 +81,16 @@ final class pack_catalog {
     public static function get_manifest_url(): string {
         $url = get_config('local_readassist', 'manifesturl');
         return $url === false ? self::DEFAULT_MANIFEST_URL : trim((string)$url);
+    }
+
+    /**
+     * Whether the catalogue URL set by the administrator can be used. Older settings can hold an http address.
+     *
+     * @return bool
+     */
+    public static function is_manifest_url_valid(): bool {
+        $url = self::get_manifest_url();
+        return $url === '' || pack_manager::is_valid_url($url);
     }
 
     /**
@@ -149,7 +162,7 @@ final class pack_catalog {
      */
     private static function get_remote_catalog(bool $fetch): array {
         $url = self::get_manifest_url();
-        if ($url === '') {
+        if ($url === '' || !self::is_manifest_url_valid()) {
             return [];
         }
         $cached = (string)get_config('local_readassist', 'manifestcache');
@@ -158,8 +171,14 @@ final class pack_catalog {
         $due = $cached === '' ? $age > self::MANIFEST_RETRY : $age > self::MANIFEST_TTL;
         if ($fetch && $due) {
             $curl = new curl();
-            $json = $curl->get($url, [], ['CURLOPT_TIMEOUT' => 10, 'CURLOPT_CONNECTTIMEOUT' => 5]);
-            $ok = !$curl->get_errno() && (int)($curl->get_info()['http_code'] ?? 0) === 200;
+            $json = $curl->get($url, [], [
+                'CURLOPT_TIMEOUT' => 10,
+                'CURLOPT_CONNECTTIMEOUT' => 5,
+                'CURLOPT_NOPROGRESS' => 0,
+                'CURLOPT_PROGRESSFUNCTION' => fn($handle, $total, $done): int => max($total, $done) > self::MANIFEST_MAX ? 1 : 0,
+            ]);
+            $info = $curl->get_info();
+            $ok = !$curl->get_errno() && (int)($info['http_code'] ?? 0) === 200 && pack_manager::is_secure_response($info);
             if ($ok && self::parse_manifest((string)$json)) {
                 $cached = (string)$json;
                 set_config('manifestcache', $cached, 'local_readassist');
