@@ -63,3 +63,10 @@ Feature: Read a page aloud with the ReadAssist toolbar
     When I am on the "Exam notes" "page activity" page logged in as "student1"
     And I open the ReadAssist toolbar
     Then the "badge" ReadAssist control should contain "Exam-Safe"
+
+  Scenario: The toolbar leaves a control in its corner free
+    Given I am on the "What is a cell?" "page activity" page logged in as "student1"
+    When another control is fixed in the corner of the ReadAssist toolbar
+    Then the ReadAssist toolbar should not cover the control in the corner
+    When I open the ReadAssist toolbar
+    Then the ReadAssist toolbar should not cover the control in the corner

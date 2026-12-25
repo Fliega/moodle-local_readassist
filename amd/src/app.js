@@ -28,6 +28,7 @@
 
 import Ajax from 'core/ajax';
 import Pending from 'core/pending';
+import {Dock} from 'local_readassist/dock';
 import {createPageReader} from 'local_readassist/page_readers';
 import {StudyDrawer} from 'local_readassist/study_drawer';
 import {pageStyles, toolbarStyles} from 'local_readassist/toolbar_styles';
@@ -247,6 +248,7 @@ class Toolbar {
         this.study = new StudyDrawer(this);
         this.study.start();
         this.pageReader = createPageReader(this, this.config.reader);
+        this.dock = new Dock(this.host, [this.el.launcher, this.el.capsule]);
         this.bindToolbar();
         this.bindPage();
         this.loadVoices();
@@ -255,6 +257,7 @@ class Toolbar {
             this.openCapsule(false);
         }
         this.pageReader.start();
+        this.dock.start();
     }
 
     /**
@@ -536,6 +539,7 @@ class Toolbar {
             }
         }
         this.queueSpotlight();
+        this.dock.queue();
     }
 
     /**

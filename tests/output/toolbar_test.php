@@ -217,6 +217,26 @@ final class toolbar_test extends advanced_testcase {
     }
 
     /**
+     * The toolbar shows names as text, so they are not escaped in its configuration.
+     *
+     * @return void
+     */
+    public function test_names_are_plain_text(): void {
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['shortname' => 'Bio & Co']);
+        $page = $generator->create_module('page', ['course' => $course->id, 'name' => 'Cells & tissue']);
+        $context = context_module::instance($page->cmid);
+        resolver::save_rule($context, resolver::MODE_FULL, ['tldr' => true]);
+        $this->setAdminUser();
+
+        $config = toolbar::for_page($this->make_page($context))->get_config();
+        $this->assertSame('Bio & Co', $config['coursename']);
+        $this->assertStringEndsWith('Cells & tissue', $config['target']['name']);
+        $this->assertSame('Cells & tissue', end($config['policy']['cascade'])['name']);
+        $this->assertStringNotContainsString('&amp;amp;', \local_readassist\output\cockpit::overview());
+    }
+
+    /**
      * No-Go pages, blocked layouts and a disabled site get no toolbar.
      *
      * @return void

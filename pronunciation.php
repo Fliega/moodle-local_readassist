@@ -35,6 +35,7 @@ $action = optional_param('action', '', PARAM_ALPHA);
 
 $course = get_course($courseid);
 $context = context_course::instance($course->id);
+$PAGE->set_url('/local/readassist/pronunciation.php', ['courseid' => $course->id]);
 require_login($course);
 require_capability('local/readassist:configurecourse', $context);
 

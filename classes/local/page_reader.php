@@ -93,7 +93,12 @@ final class page_reader {
             $reader['next'] = (new moodle_url('/mod/book/view.php', ['id' => $cm->id, 'chapterid' => $next->id]))
                 ->out(false);
             $reader['nextid'] = (int)$next->id;
-            $reader['nexttitle'] = book_get_chapter_title((int)$next->id, $chapters, $book, $context);
+            // The title is shown as text by the toolbar, so the escaping of the book is undone.
+            $reader['nexttitle'] = html_entity_decode(
+                book_get_chapter_title((int)$next->id, $chapters, $book, $context),
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            );
         }
         return $reader;
     }
