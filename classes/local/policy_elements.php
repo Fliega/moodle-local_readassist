@@ -64,7 +64,13 @@ final class policy_elements {
         foreach (resolver::LOCKS as $lock) {
             $checkboxes[] = $mform->createElement('advcheckbox', $lock, '', get_string('lock' . $lock, 'local_readassist'));
         }
-        $mform->addGroup($checkboxes, self::LOCK_PREFIX, get_string('locks', 'local_readassist'), '<br>');
+        // Boost lays groups out as a wrapping flex row, where a line break has no effect.
+        $mform->addGroup(
+            $checkboxes,
+            self::LOCK_PREFIX,
+            get_string('locks', 'local_readassist'),
+            '<div class="w-100"></div>'
+        );
         $mform->addHelpButton(self::LOCK_PREFIX, 'locks', 'local_readassist');
         $mform->hideIf(self::LOCK_PREFIX, self::MODE, 'in', [resolver::MODE_BLOCKED, resolver::MODE_EXAM_SAFE]);
     }

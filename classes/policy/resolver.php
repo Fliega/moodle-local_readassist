@@ -97,7 +97,7 @@ final class resolver {
             $cascade[] = [
                 'contextid' => (int)$ctx->id,
                 'contextlevel' => (int)$ctx->contextlevel,
-                'name' => $ctx->get_context_name(false, true),
+                'name' => $ctx->get_context_name(false, true, false),
                 'mode' => $rulemode,
             ];
         }

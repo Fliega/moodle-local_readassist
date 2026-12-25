@@ -98,7 +98,7 @@ button { cursor: pointer; }
     fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
 }
 .ra-launcher, .ra-capsule, .ra-recenter, .ra-previewbar {
-    position: fixed; z-index: var(--ra-z); inset-block-end: 16px; inset-inline-start: 16px;
+    position: fixed; z-index: var(--ra-z); inset-block-end: calc(16px + var(--ra-lift, 0px)); inset-inline-start: 16px;
     background: var(--ra-glass); color: var(--ra-fg);
     border: 1px solid var(--ra-border); border-radius: var(--ra-radius); box-shadow: var(--ra-shadow);
     -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
@@ -163,7 +163,8 @@ button { cursor: pointer; }
 .ra-badge.ra-examsafe { background: var(--ra-warn-bg); color: var(--ra-warn-fg); border-color: transparent; }
 .ra-badge.ra-nogo { background: var(--ra-danger-bg); color: var(--ra-danger-fg); border-color: transparent; }
 .ra-recenter {
-    inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 32px); inset-block-end: 84px;
+    inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 32px);
+    inset-block-end: calc(84px + var(--ra-lift, 0px));
     padding: 6px 14px; font-size: 13px; font-weight: 700;
 }
 .ra-previewbar {

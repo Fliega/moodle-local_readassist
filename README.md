@@ -80,7 +80,7 @@ The [feature reference](docs/features.md) describes all functions in detail.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 0.7.1 (beta) |
+| Release | 0.7.2 (beta) |
 | Dependencies | None. PHP extensions `sqlite3` and `zlib` for dictionary packs |
 
 ## Installation

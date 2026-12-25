@@ -2,6 +2,15 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.7.2
+
+- The launcher and the toolbar no longer lie over other fixed controls in the same corner, such as a sticky footer or the
+  badge of an exam monitor: they move up. Controls that are scrolled into view stay above the launcher, and pages with a
+  low footer get some space at their end, so that "Finish attempt" in a secure window can be reached.
+- On Moodle 4.5, managers without site configuration find the control centre in the administration menu.
+- Names with characters such as `&` are shown correctly.
+- Layout: the locks in the policy form stand on lines of their own, and the compliance report fits the screen of a phone.
+
 ## 0.7.1
 
 Security.

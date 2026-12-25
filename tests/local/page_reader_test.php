@@ -82,7 +82,7 @@ final class page_reader_test extends advanced_testcase {
         $bookgenerator = $generator->get_plugin_generator('mod_book');
         $first = $bookgenerator->create_chapter(['bookid' => $book->id, 'pagenum' => 1, 'title' => 'Cells']);
         $hidden = $bookgenerator->create_chapter(['bookid' => $book->id, 'pagenum' => 2, 'title' => 'Draft', 'hidden' => 1]);
-        $last = $bookgenerator->create_chapter(['bookid' => $book->id, 'pagenum' => 3, 'title' => 'Membranes']);
+        $last = $bookgenerator->create_chapter(['bookid' => $book->id, 'pagenum' => 3, 'title' => 'Membranes & walls']);
         $student = $generator->create_and_enrol($course, 'student');
         $teacher = $generator->create_and_enrol($course, 'editingteacher');
 
@@ -92,7 +92,7 @@ final class page_reader_test extends advanced_testcase {
         $this->assertSame('#mod_book-chapter', $reader['root']);
         $this->assertSame((int)$first->id, $reader['chapterid']);
         $this->assertSame((int)$last->id, $reader['nextid']);
-        $this->assertStringContainsString('Membranes', $reader['nexttitle']);
+        $this->assertStringContainsString('Membranes & walls', $reader['nexttitle']);
         $this->assertStringEndsWith('chapterid=' . $last->id, $reader['next']);
 
         $reader = page_reader::for_page($this->make_page($course, (int)$book->cmid, 'mod-book-view', ['chapterid' => $last->id]));

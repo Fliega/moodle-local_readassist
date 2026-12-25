@@ -217,7 +217,7 @@ final class toolbar implements renderable, templatable {
             return '';
         }
         $course = get_course((int)$coursecontext->instanceid);
-        return format_string($course->shortname, true, ['context' => $coursecontext]);
+        return format_string($course->shortname, true, ['context' => $coursecontext, 'escape' => false]);
     }
 
     /**
@@ -248,7 +248,7 @@ final class toolbar implements renderable, templatable {
         return [
             'contextid' => (int)$this->target->id,
             'contextlevel' => (int)$this->target->contextlevel,
-            'name' => $this->target->get_context_name(true, true),
+            'name' => $this->target->get_context_name(true, true, false),
             'mode' => $rule !== null ? (int)$rule->mode : resolver::MODE_INHERIT,
             'locks' => $locks,
             'ceiling' => $ceiling,

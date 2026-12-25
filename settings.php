@@ -26,6 +26,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig || has_capability('local/readassist:managesite', context_system::instance())) {
+    // In Moodle 4.5, this category exists for administrators only, but managers need the pages below.
+    if (!$ADMIN->locate('localplugins')) {
+        $ADMIN->add('modules', new admin_category('localplugins', new lang_string('localplugins')));
+    }
     $ADMIN->add('localplugins', new admin_externalpage(
         'local_readassist_manage',
         get_string('controlcentre', 'local_readassist'),

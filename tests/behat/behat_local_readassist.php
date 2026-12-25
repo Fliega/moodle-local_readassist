@@ -298,4 +298,43 @@ JS
     public function i_clear_what_readassist_said(): void {
         $this->execute_script("sessionStorage.removeItem('readassist_said')");
     }
+
+    /**
+     * Shows a fixed notice in the corner of the window where the toolbar has its place.
+     *
+     * @Given /^another control is fixed in the corner of the ReadAssist toolbar$/
+     */
+    public function another_control_is_fixed_in_the_corner(): void {
+        $this->execute_script("(function() {
+            const notice = document.createElement('div');
+            notice.id = 'behat-corner-notice';
+            notice.textContent = 'Notice in the corner';
+            notice.style.cssText = 'position:fixed;bottom:12px;left:12px;width:220px;height:36px;z-index:1030;background:#fff';
+            document.body.append(notice);
+        })();");
+    }
+
+    /**
+     * Checks that launcher or capsule leave the fixed notice free.
+     *
+     * @Then /^the ReadAssist toolbar should not cover the control in the corner$/
+     */
+    public function the_toolbar_should_not_cover_the_control(): void {
+        $this->spin(function (): bool {
+            $clear = $this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const notice = document.getElementById('behat-corner-notice');
+                if (!root || !notice) {
+                    return false;
+                }
+                const part = ['launcher', 'capsule'].map((name) => root.querySelector('[data-ra=\"' + name + '\"]'))
+                    .find((element) => element && element.getClientRects().length > 0);
+                return !!part && part.getBoundingClientRect().bottom <= notice.getBoundingClientRect().top;
+            })()");
+            if (!$clear) {
+                throw new ExpectationException('The toolbar covers the control in the corner.', $this->getSession());
+            }
+            return true;
+        });
+    }
 }

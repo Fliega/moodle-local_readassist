@@ -200,7 +200,7 @@ final class cockpit {
                 continue;
             }
             $table->data[] = [
-                html_writer::link($context->get_url(), s($context->get_context_name(true, true))),
+                html_writer::link($context->get_url(), s($context->get_context_name(true, true, false))),
                 s(resolver::mode_label((int)$record->mode)),
                 s(self::lock_summary($record)),
                 userdate((int)$record->timemodified, get_string('strftimedatetimeshort', 'langconfig')),
