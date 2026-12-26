@@ -148,7 +148,7 @@ class get_reading_config extends external_api {
             'rules' => new external_multiple_structure(
                 new external_single_structure([
                     'term' => new external_value(PARAM_RAW, 'Term or pattern'),
-                    'replacement' => new external_value(PARAM_TEXT, 'What speech says instead'),
+                    'replacement' => new external_value(PARAM_RAW, 'What speech says instead'),
                     'isregex' => new external_value(PARAM_BOOL, 'Whether the term is a pattern'),
                 ]),
                 'Pronunciation rules of the site and course for the reading language'

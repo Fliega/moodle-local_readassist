@@ -217,7 +217,9 @@ final class backup_restore_test extends advanced_testcase {
      */
     public function test_duplicate_activity_keeps_policy(): void {
         $cm = get_fast_modinfo($this->course->id)->get_cm($this->quiz->cmid);
-        $copy = duplicate_module($this->course, $cm);
+        // The function duplicate_module() is deprecated since Moodle 5.2.
+        $actions = \core_courseformat\formatactions::cm($this->course);
+        $copy = method_exists($actions, 'duplicate') ? $actions->duplicate((int)$cm->id) : duplicate_module($this->course, $cm);
         $this->assertNotNull($copy);
         $rule = resolver::get_rule(context_module::instance((int)$copy->id));
         $this->assertSame(resolver::MODE_EXAM_SAFE, (int)$rule->mode);

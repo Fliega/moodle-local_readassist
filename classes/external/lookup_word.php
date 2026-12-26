@@ -122,24 +122,24 @@ class lookup_word extends external_api {
             'found' => new external_value(PARAM_BOOL, 'Whether the word is in the dictionary'),
             'query' => new external_value(PARAM_TEXT, 'Word as looked up: lower case, without punctuation'),
             'lang' => new external_value(PARAM_ALPHANUMEXT, 'Language of the pack that was searched'),
-            'headword' => new external_value(PARAM_TEXT, 'Dictionary form of the word, such as study for studying'),
+            'headword' => new external_value(PARAM_RAW, 'Dictionary form of the word, such as study for studying'),
             'baseforms' => new external_multiple_structure(
-                new external_value(PARAM_TEXT, 'Base form'),
+                new external_value(PARAM_RAW, 'Base form'),
                 'Other base forms the word is an inflection of'
             ),
             'entries' => new external_multiple_structure(
                 new external_single_structure([
-                    'word' => new external_value(PARAM_TEXT, 'Headword'),
-                    'pos' => new external_value(PARAM_TEXT, 'Part of speech, such as noun or verb'),
-                    'ipa' => new external_value(PARAM_TEXT, 'Pronunciation in IPA'),
-                    'syllables' => new external_multiple_structure(new external_value(PARAM_TEXT, 'Syllable')),
+                    'word' => new external_value(PARAM_RAW, 'Headword'),
+                    'pos' => new external_value(PARAM_RAW, 'Part of speech, such as noun or verb'),
+                    'ipa' => new external_value(PARAM_RAW, 'Pronunciation in IPA'),
+                    'syllables' => new external_multiple_structure(new external_value(PARAM_RAW, 'Syllable')),
                     'senses' => new external_multiple_structure(
                         new external_single_structure([
-                            'gloss' => new external_value(PARAM_TEXT, 'Definition'),
-                            'example' => new external_value(PARAM_TEXT, 'Example sentence, may be empty'),
+                            'gloss' => new external_value(PARAM_RAW, 'Definition'),
+                            'example' => new external_value(PARAM_RAW, 'Example sentence, may be empty'),
                         ])
                     ),
-                    'synonyms' => new external_multiple_structure(new external_value(PARAM_TEXT, 'Synonym')),
+                    'synonyms' => new external_multiple_structure(new external_value(PARAM_RAW, 'Synonym')),
                 ]),
                 'Entries, one per part of speech'
             ),

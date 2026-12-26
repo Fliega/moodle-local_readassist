@@ -69,7 +69,7 @@ export const toolbarStyles = `
     --ra-border: var(--bs-border-color, #dee2e6);
     --ra-surface: var(--bs-tertiary-bg, #f5f6f7);
     --ra-accent: var(--bs-primary, var(--primary, #0f6cbf));
-    --ra-accent-fg: var(--bs-white, #ffffff);
+    --ra-accent-fg: #ffffff;
     --ra-warn-bg: var(--bs-warning-bg-subtle, #fff3cd);
     --ra-warn-fg: var(--bs-warning-text-emphasis, #664d03);
     --ra-danger-bg: var(--bs-danger-bg-subtle, #f8d7da);
@@ -107,6 +107,14 @@ button { cursor: pointer; }
     display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; padding-inline: 10px 14px; font-weight: 600;
 }
 .ra-launcher:hover { border-color: var(--ra-accent); }
+.ra-launcher { inset-inline-start: calc(16px + var(--ra-shift, 0px)); }
+.ra-launcher.ra-end { inset-inline: auto 16px; }
+.ra-launcher.ra-compact { padding: 9px; }
+.ra-compact > span, .ra-compact > .ra-kbd {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.ra-launcher.ra-away { opacity: 0; pointer-events: none; }
 .ra-kbd, .ra-badge {
     font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: var(--ra-radius);
     background: var(--ra-surface); color: var(--ra-muted); border: 1px solid var(--ra-border); white-space: nowrap;

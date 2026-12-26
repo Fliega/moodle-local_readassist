@@ -70,3 +70,21 @@ Feature: Read a page aloud with the ReadAssist toolbar
     Then the ReadAssist toolbar should not cover the control in the corner
     When I open the ReadAssist toolbar
     Then the ReadAssist toolbar should not cover the control in the corner
+
+  Scenario: The launcher leaves the links of a page free on a phone
+    Given the following "activities" exist:
+      | activity | course | name    | idnumber | content |
+      | page     | BIO1   | Sources | page3    | <p><a href="#">Source 1</a></p><p><a href="#">Source 2</a></p><p><a href="#">Source 3</a></p><p><a href="#">Source 4</a></p><p><a href="#">Source 5</a></p><p><a href="#">Source 6</a></p><p><a href="#">Source 7</a></p><p><a href="#">Source 8</a></p><p><a href="#">Source 9</a></p><p><a href="#">Source 10</a></p><p><a href="#">Source 11</a></p><p><a href="#">Source 12</a></p><p><a href="#">Source 13</a></p><p><a href="#">Source 14</a></p><p><a href="#">Source 15</a></p><p><a href="#">Source 16</a></p><p><a href="#">Source 17</a></p><p><a href="#">Source 18</a></p><p><a href="#">Source 19</a></p><p><a href="#">Source 20</a></p><p><a href="#">Source 21</a></p><p><a href="#">Source 22</a></p><p><a href="#">Source 23</a></p><p><a href="#">Source 24</a></p><p><a href="#">Source 25</a></p><p><a href="#">Source 26</a></p><p><a href="#">Source 27</a></p><p><a href="#">Source 28</a></p><p><a href="#">Source 29</a></p><p><a href="#">Source 30</a></p> |
+    And I change window size to "390x740"
+    When I am on the "Sources" "page activity" page logged in as "student1"
+    Then the ReadAssist launcher should leave the controls of the page free
+
+  Scenario: The page stays when the session has ended
+    Given I am on the "Exam notes" "page activity" page logged in as "teacher1"
+    And I open the ReadAssist toolbar
+    And I press the "shield" ReadAssist control
+    And I choose the "Exam-Safe" ReadAssist mode
+    And the session of "teacher1" ends beside the ReadAssist toolbar
+    When I press the "save" ReadAssist control
+    Then the "live" ReadAssist control should contain "The policy was not saved."
+    And I should see "Read these notes before the exam."

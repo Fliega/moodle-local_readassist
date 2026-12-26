@@ -337,4 +337,69 @@ JS
             return true;
         });
     }
+
+    /**
+     * Ends the session of a person while a page is open in the browser.
+     *
+     * @Given /^the session of "(?P<username_string>(?:[^"]|\\")*)" ends beside the ReadAssist toolbar$/
+     * @param string $username User name.
+     */
+    public function the_session_ends(string $username): void {
+        \core\session\manager::destroy_user_sessions($this->get_user_id_by_identifier($username));
+    }
+
+    /**
+     * Scrolls through the page and checks that the launcher covers no link and no button when the page stands still.
+     *
+     * @Then /^the ReadAssist launcher should leave the controls of the page free$/
+     */
+    public function the_launcher_should_leave_the_controls_free(): void {
+        $this->execute_script(<<<'JS'
+(function() {
+    const root = document.querySelector('.local-readassist-host').shadowRoot;
+    const launcher = root.querySelector('[data-ra="launcher"]');
+    const covered = [];
+    let stops = 0;
+    const check = () => {
+        const area = launcher.getBoundingClientRect();
+        document.querySelectorAll('a[href], button, input, select, textarea').forEach((control) => {
+            [...control.getClientRects()].forEach((box) => {
+                const x = (Math.max(box.left, area.left) + Math.min(box.right, area.right)) / 2;
+                const y = (Math.max(box.top, area.top) + Math.min(box.bottom, area.bottom)) / 2;
+                const crossing = box.left < area.right && box.right > area.left
+                    && box.top < area.bottom && box.bottom > area.top;
+                const nodes = crossing ? document.elementsFromPoint(x, y) : [];
+                if (nodes[1] && (nodes[1] === control || control.contains(nodes[1]))) {
+                    covered.push(control.textContent.trim());
+                }
+            });
+        });
+    };
+    const next = (top) => {
+        window.scrollTo({top, behavior: 'instant'});
+        setTimeout(() => {
+            stops++;
+            check();
+            if (top + window.innerHeight < document.documentElement.scrollHeight) {
+                next(top + 211);
+            } else {
+                window.readassistCovered = JSON.stringify({covered, stops});
+            }
+        }, 400);
+    };
+    next(0);
+})();
+JS
+        );
+        $result = $this->spin(function (): string {
+            $result = $this->evaluate_script('window.readassistCovered');
+            if (!$result) {
+                throw new ExpectationException('The page is still scrolling.', $this->getSession());
+            }
+            return $result;
+        }, [], self::get_extended_timeout());
+        if (json_decode($result)->covered) {
+            throw new ExpectationException('The launcher covers: ' . $result, $this->getSession());
+        }
+    }
 }

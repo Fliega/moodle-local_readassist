@@ -2,6 +2,18 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.7.3 - 2026-12-26
+
+- The launcher no longer lies on buttons and links of a page, for example on "Save" of a question preview on a phone. When
+  the page stands still after scrolling, the launcher looks for a free place near its corner and shows only its icon where
+  the space is narrow. Corner, stored settings and Alt+K are unchanged.
+- A word lookup, a usage count or a change of the policy after the session has ended no longer opens the login page over
+  the page, so an unsaved answer in a quiz stays. The toolbar shows a message instead. Requests without an answer
+  end after 60 seconds.
+- Definitions and pronunciation rules with a "<", such as "p<0.05", are no longer cut. Before, such a rule also kept the
+  reading configuration of its course from loading in the Moodle App.
+- Text on the accent colour is readable in dark mode.
+
 ## 0.7.2
 
 - The launcher and the toolbar no longer lie over other fixed controls in the same corner, such as a sticky footer or the

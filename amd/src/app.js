@@ -26,10 +26,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
 import Pending from 'core/pending';
 import {Dock} from 'local_readassist/dock';
 import {createPageReader} from 'local_readassist/page_readers';
+import {request} from 'local_readassist/request';
 import {StudyDrawer} from 'local_readassist/study_drawer';
 import {pageStyles, toolbarStyles} from 'local_readassist/toolbar_styles';
 import {
@@ -1070,7 +1070,8 @@ class Toolbar {
         try {
             this.showEntry(word, await this.lookup(word, range), range);
         } catch (error) {
-            this.el.popbody.replaceChildren(make('p', 'ra-msg', (error && error.message) || this.strings.dict_error));
+            const message = (error && error.errorcode && error.message) || this.strings.dict_error;
+            this.el.popbody.replaceChildren(make('p', 'ra-msg', message));
         } finally {
             pending.resolve();
         }
@@ -1096,10 +1097,11 @@ class Toolbar {
         }
         let result = await this.study.store.getLookup(key);
         if (!result) {
-            result = await Promise.resolve(Ajax.call([{
-                methodname: 'local_readassist_lookup_word',
-                args: {contextid: this.policy.contextid, word, lang: lang.replace(/-/g, '_')},
-            }])[0]);
+            result = await request('local_readassist_lookup_word', {
+                contextid: this.policy.contextid,
+                word,
+                lang: lang.replace(/-/g, '_'),
+            });
             await this.study.store.putLookup(key, result);
         }
         this.lookups.set(key, result);
@@ -1370,10 +1372,11 @@ class Toolbar {
         const pending = new Pending('local_readassist/savepolicy');
         this.el.save.disabled = true;
         try {
-            const result = await Promise.resolve(Ajax.call([{
-                methodname: 'local_readassist_save_policy',
-                args: {contextid: this.target.contextid, mode, locks},
-            }])[0]);
+            const result = await request('local_readassist_save_policy', {
+                contextid: this.target.contextid,
+                mode,
+                locks,
+            });
             const policy = JSON.parse(result.policy);
             this.policy = Object.assign({}, policy, {contextid: this.policy.contextid, lang: this.policy.lang});
             this.target.mode = mode;
@@ -1439,16 +1442,11 @@ class Toolbar {
     flushUsage() {
         clearTimeout(this.usageTimer);
         this.usageTimer = null;
-        const calls = Object.keys(this.usage).filter((feature) => this.usage[feature] > 0).map((feature) => ({
-            methodname: 'local_readassist_record_usage',
-            args: {contextid: this.policy.contextid, feature, count: Math.min(this.usage[feature], 100)},
-        }));
-        Object.keys(this.usage).forEach((feature) => {
+        Object.keys(this.usage).filter((feature) => this.usage[feature] > 0).forEach((feature) => {
+            const count = Math.min(this.usage[feature], 100);
             this.usage[feature] = 0;
+            request('local_readassist_record_usage', {contextid: this.policy.contextid, feature, count}).catch(() => null);
         });
-        if (calls.length) {
-            Ajax.call(calls).forEach((call) => call.catch(() => null));
-        }
     }
 
     /**

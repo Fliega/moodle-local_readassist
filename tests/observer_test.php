@@ -94,7 +94,13 @@ final class observer_test extends advanced_testcase {
         $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
         resolver::save_rule(context_module::instance($quiz->cmid), resolver::MODE_EXAM_SAFE);
 
-        course_delete_module($quiz->cmid);
+        // The function course_delete_module() is deprecated since Moodle 5.2.
+        $actions = \core_courseformat\formatactions::cm($course);
+        if (method_exists($actions, 'delete')) {
+            $actions->delete((int)$quiz->cmid);
+        } else {
+            course_delete_module($quiz->cmid);
+        }
         $this->assertSame(0, $DB->count_records(resolver::TABLE));
     }
 
