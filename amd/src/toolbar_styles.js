@@ -107,6 +107,8 @@ button { cursor: pointer; }
 .ra-launcher {
     display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; padding-inline: 10px 14px; font-weight: 600;
 }
+/* Below the drawers of Boost that lie over the page on phones (from 1020), above those beside the page (1015). */
+.ra-launcher { z-index: 1018; }
 .ra-launcher:hover { border-color: var(--ra-accent); }
 .ra-launcher { inset-inline-start: calc(16px + var(--ra-shift, 0px)); }
 .ra-launcher.ra-end { inset-inline: auto 16px; }

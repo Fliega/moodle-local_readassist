@@ -92,6 +92,16 @@ Feature: Read a page aloud with the ReadAssist toolbar
     When I am on the "Sources" "page activity" page logged in as "student1"
     Then the ReadAssist launcher should leave the controls of the page free
 
+  Scenario: The launcher lies below the open course index of a phone
+    Given I log in as "student1"
+    And I change window size to "390x844"
+    And I am on the "What is a cell?" "page activity" page
+    When I click on "Open course index" "button"
+    Then the ReadAssist launcher should be covered
+    And I click on "Close course index" "button"
+    And I open the ReadAssist toolbar
+    And the "studybtn" ReadAssist control should be visible
+
   Scenario: The page stays when the session has ended
     Given I am on the "Exam notes" "page activity" page logged in as "teacher1"
     And I open the ReadAssist toolbar

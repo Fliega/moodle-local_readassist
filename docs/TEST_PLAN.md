@@ -78,6 +78,11 @@ Cases marked (automatic) are also covered by a unit or browser test.
   (automatic)
 - [ ] TP-25 Move the toolbar to the other corner and reload. It stays there.
 - [ ] TP-26 Open "Arabic text" with the language Arabic. Launcher and toolbar are mirrored.
+- [ ] TP-27 At 390 pixels, open the course index and then the block drawer. The launcher is behind them. Close them: it is back in
+  its corner and opens the toolbar. (automatic)
+- [ ] TP-28 Open the question preview in windows between 360 and 1000 pixels width and 500 and 900 pixels height, and scroll in small
+  steps. The launcher never lies on a button that can be pressed. Buttons that are switched off, such as *Start again* in a new
+  preview, may be below it.
 
 ## Reading and studying, as a learner
 

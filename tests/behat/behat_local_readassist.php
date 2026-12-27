@@ -415,4 +415,25 @@ JS
             throw new ExpectationException('The launcher covers: ' . $result, $this->getSession());
         }
     }
+
+    /**
+     * Checks that the launcher lies behind an open drawer of Moodle or its shade.
+     *
+     * @Then /^the ReadAssist launcher should be covered$/
+     */
+    public function the_readassist_launcher_should_be_covered(): void {
+        $this->spin(function (): bool {
+            $covered = $this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const launcher = root ? root.querySelector('[data-ra=\"launcher\"]') : null;
+                const box = launcher ? launcher.getBoundingClientRect() : {width: 0};
+                return box.width > 0
+                    && document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2) !== root.host;
+            })()");
+            if (!$covered) {
+                throw new ExpectationException('The ReadAssist launcher lies on the open drawer', $this->getSession());
+            }
+            return true;
+        });
+    }
 }

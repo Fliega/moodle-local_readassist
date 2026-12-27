@@ -88,7 +88,7 @@ The [feature reference](docs/features.md) describes all functions in detail.
 | What | How much, version 0.7.3 |
 | --- | --- |
 | Unit tests | 95 tests with 959 checks, on Moodle 5.3 with PostgreSQL and MariaDB, on Moodle 4.5 with PostgreSQL |
-| Browser tests | 13 scenarios with 146 steps in Chrome on Moodle 5.3 |
+| Browser tests | 14 scenarios with 158 steps in Chrome on Moodle 5.3 |
 | Launcher beside the controls of other pages | 483 scroll positions on 18 pages in three widths, also with open drawers, from right to left and beside buttons of other plugins: no control covered |
 | Suites of other plugins with ReadAssist installed | Timeline question type (15 scenarios), CertLedger (25), Exam Heartbeat (8) |
 | Data | 200 pronunciation rules, 61 policies in one course, a dictionary of 20,002 words, backup and two restores |
