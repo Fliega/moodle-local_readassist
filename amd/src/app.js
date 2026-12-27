@@ -27,6 +27,7 @@
  */
 
 import Pending from 'core/pending';
+import {add as addToast} from 'core/toast';
 import {Dock} from 'local_readassist/dock';
 import {createPageReader} from 'local_readassist/page_readers';
 import {request} from 'local_readassist/request';
@@ -617,9 +618,13 @@ class Toolbar {
             this.announce(this.strings.nosentences);
             return;
         }
-        this.reader.load(sentences);
+        const readable = this.withVoice(sentences);
+        if (!readable.length) {
+            return;
+        }
+        this.reader.load(readable);
         this.follow = true;
-        this.reader.play(this.firstVisible(sentences));
+        this.reader.play(this.firstVisible(readable));
         this.countUse();
     }
 
@@ -646,8 +651,12 @@ class Toolbar {
         if (this.el.capsule.hidden) {
             this.openCapsule(false);
         }
+        const readable = this.withVoice(sentences);
+        if (!readable.length) {
+            return;
+        }
         this.scope = 'selection';
-        this.reader.load(sentences);
+        this.reader.load(readable);
         this.follow = true;
         this.reader.play(0);
         this.countUse();
@@ -671,8 +680,12 @@ class Toolbar {
         if (this.el.capsule.hidden) {
             this.openCapsule(false);
         }
+        const readable = this.withVoice(sentences);
+        if (!readable.length) {
+            return;
+        }
         this.scope = scope;
-        this.reader.load(sentences);
+        this.reader.load(readable);
         this.follow = true;
         this.reader.play(0);
         this.countUse();
@@ -844,15 +857,46 @@ class Toolbar {
         if (!this.voices.length || this.voicesFor(lang).length) {
             return true;
         }
+        const message = this.noVoiceMessage(lang);
+        this.announce(message);
+        this.el.subtitle.textContent = message;
+        return false;
+    }
+
+    /**
+     * Says that there is no voice for a language.
+     *
+     * @param {string} lang Language.
+     * @returns {string}
+     */
+    noVoiceMessage(lang) {
         let name = toBcp47(lang);
         try {
             name = new Intl.DisplayNames([document.documentElement.lang || 'en'], {type: 'language'}).of(name) || name;
         } catch (e) {
             // Older browsers show the code.
         }
-        this.announce(format(this.strings.novoice, name));
-        this.el.subtitle.textContent = format(this.strings.novoice, name);
-        return false;
+        return format(this.strings.novoice, name);
+    }
+
+    /**
+     * Leaves out sentences in a language without an allowed voice, and tells the user.
+     *
+     * Without a voice of its own choice the browser would take any voice, also one that sends the text online.
+     *
+     * @param {Array} sentences Sentences from collectSentences().
+     * @returns {Array}
+     */
+    withVoice(sentences) {
+        if (!this.voices.length) {
+            return sentences;
+        }
+        const missing = new Set([...new Set(sentences.map((sentence) => sentence.lang))]
+            .filter((lang) => !this.voicesFor(lang).length));
+        const readable = sentences.filter((sentence) => !missing.has(sentence.lang));
+        // The toolbar shows the position while it reads the rest, so the message needs a place of its own.
+        missing.forEach((lang) => readable.length ? addToast(this.noVoiceMessage(lang)) : this.hasVoice(lang));
+        return readable;
     }
 
     /**
@@ -1223,6 +1267,9 @@ class Toolbar {
      * @returns {void}
      */
     speakWord(word, lang, rate) {
+        if (!this.hasVoice(lang)) {
+            return;
+        }
         if (this.reader.state === 'playing') {
             this.reader.pause();
         } else {

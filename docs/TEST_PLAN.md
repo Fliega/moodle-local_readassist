@@ -85,7 +85,8 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-31 Scroll away while it reads. *Back to the spoken text* appears and leads back.
 - [ ] TP-32 Read chapter 2 of "Handbook A & B" to the end. After the countdown, chapter 4 opens and reading goes on. The
   hidden chapter 3 is left out. (automatic)
-- [ ] TP-33 Read "Arabic text". An Arabic voice is chosen; without one, a message says so.
+- [ ] TP-33 Read "Arabic text". An Arabic voice is chosen; without one, a message says so and nothing
+  is read. (automatic)
 - [ ] TP-34 Choose OpenDyslexic, wide spacing and a tint, reload. The choice is kept.
 - [ ] TP-35 Add three flashcards and export them for Anki. The file has three lines, "p<0.05" is complete.
 - [ ] TP-36 Start the speed reader with 750 words per minute and close it with Escape. The focus is back on the button.

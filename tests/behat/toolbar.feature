@@ -31,6 +31,19 @@ Feature: Read a page aloud with the ReadAssist toolbar
     Then ReadAssist should have said "The cell is the basic unit of life."
     And ReadAssist should have said "Mitochondria make energy."
 
+  Scenario: A text in a language without a voice is not read by another voice
+    Given the following "activities" exist:
+      | activity | course | name  | idnumber | content                                                                    |
+      | page     | BIO1   | Mixed | page3    | <p lang="ar">الخلية هي الوحدة الأساسية.</p><p>The cell is the unit.</p>   |
+    And I am on the "Mixed" "page activity" page logged in as "student1"
+    And ReadAssist speech is simulated
+    And I clear what ReadAssist said
+    And I open the ReadAssist toolbar
+    When I press the "play" ReadAssist control
+    Then ReadAssist should have said "The cell is the unit."
+    And ReadAssist should not have said "الخلية"
+    And I should see "This device has no voice for Arabic" in the ".toast-wrapper" "css_element"
+
   Scenario: Exam-Safe keeps read aloud and turns the study tools off
     Given the following "local_readassist > policies" exist:
       | activity | mode      |

@@ -291,6 +291,19 @@ JS
     }
 
     /**
+     * Checks that the simulated speech was not asked to say a text.
+     *
+     * @Then /^ReadAssist should not have said "(?P<text_string>(?:[^"]|\\")*)"$/
+     * @param string $text Text, or part of a sentence.
+     */
+    public function readassist_should_not_have_said(string $text): void {
+        $said = (array)json_decode((string)$this->evaluate_script("sessionStorage.getItem('readassist_said') || '[]'"), true);
+        if (strpos(implode(' | ', $said), $text) !== false) {
+            throw new ExpectationException("ReadAssist said \"$text\".", $this->getSession());
+        }
+    }
+
+    /**
      * Forgets what the simulated speech said so far.
      *
      * @Given /^I clear what ReadAssist said$/

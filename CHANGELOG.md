@@ -10,9 +10,11 @@ All notable changes to ReadAssist are listed here.
 - A word lookup, a usage count or a change of the policy after the session has ended no longer opens the login page over
   the page, so an unsaved answer in a quiz stays. The toolbar shows a message instead. Requests without an answer
   end after 60 seconds.
+- Passages in a language for which the device has no allowed voice are left out with a message, as it was for whole pages.
+  Before, the browser chose a voice itself, which could be one that sends the text online.
 - Definitions and pronunciation rules with a "<", such as "p<0.05", are no longer cut. Before, such a rule also kept the
   reading configuration of its course from loading in the Moodle App.
-- Text on the accent colour is readable in dark mode.
+- Links and text on the accent colour are readable in dark mode.
 
 ## 0.7.2
 
