@@ -133,6 +133,19 @@ final class lookup_word_test extends advanced_testcase {
     }
 
     /**
+     * A selection with signs of markup is looked up like any other word.
+     *
+     * @return void
+     */
+    public function test_lookup_of_signs(): void {
+        $this->setUser($this->student);
+        $contextid = (int)context_course::instance($this->course->id)->id;
+        $result = $this->lookup($contextid, 'p<b>0.05', 'en');
+        $this->assertFalse($result['found']);
+        $this->assertSame('p<b>0.05', $result['query']);
+    }
+
+    /**
      * Unknown words and regional codes fall back cleanly.
      *
      * @return void

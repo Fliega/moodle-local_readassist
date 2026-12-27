@@ -18,6 +18,9 @@ All notable changes to ReadAssist are listed here.
 - Definitions and pronunciation rules with a "<", such as "p<0.05", are no longer cut. Before, such a rule also kept the
   reading configuration of its course from loading in the Moodle App.
 - Links and text on the accent colour are readable in dark mode.
+- A selected word with signs such as `<b>` is looked up. The dictionary answered with an error before.
+- On Moodle 4.5, the states in the control centre and in the compliance report have their colour, and distances, numbers and
+  muted texts look like on newer versions.
 
 ## 0.7.2
 

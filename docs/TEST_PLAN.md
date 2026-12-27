@@ -64,6 +64,8 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-09 Open the control centre as administrator, all tabs. No error, 63 policies, no notice of PHP.
 - [ ] TP-10 Switch to dark mode. Text on coloured buttons is readable.
 - [ ] TP-11 Look at the browser console after these steps. No errors of the plugin.
+- [ ] TP-12 On Moodle 4.5, open the control centre with all its tabs and the compliance report. *Ready* is green, *Partially Supports*
+  yellow and other labels grey, with distances between them, as on 5.3.
 
 ## Launcher and other controls
 

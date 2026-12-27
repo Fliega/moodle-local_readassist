@@ -49,7 +49,7 @@ class lookup_word extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'contextid' => new external_value(PARAM_INT, 'Context of the page the word is on'),
-            'word' => new external_value(PARAM_TEXT, 'Word as selected on the page'),
+            'word' => new external_value(PARAM_RAW, 'Word as selected on the page'),
             'lang' => new external_value(
                 PARAM_ALPHANUMEXT,
                 'Language of the word, such as en or de_ch; empty for the reading language of the page',
@@ -120,7 +120,7 @@ class lookup_word extends external_api {
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'found' => new external_value(PARAM_BOOL, 'Whether the word is in the dictionary'),
-            'query' => new external_value(PARAM_TEXT, 'Word as looked up: lower case, without punctuation'),
+            'query' => new external_value(PARAM_RAW, 'Word as looked up: lower case, without punctuation, plain text'),
             'lang' => new external_value(PARAM_ALPHANUMEXT, 'Language of the pack that was searched'),
             'headword' => new external_value(PARAM_RAW, 'Dictionary form of the word, such as study for studying'),
             'baseforms' => new external_multiple_structure(
