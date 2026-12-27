@@ -2,6 +2,26 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 0.7.3 - 2026-12-26
+
+- The launcher no longer lies on buttons and links of a page, for example on "Save" of a question preview on a phone. When
+  the page stands still after scrolling, the launcher looks for a free place near its corner and shows only its icon where
+  the space is narrow. Corner, stored settings and Alt+K are unchanged.
+- On phones, the launcher lies below the open course index and the open block drawer. The open toolbar stays above them.
+- Launcher and toolbar also keep clear of bars that stick to the lower edge while the page scrolls, such as the badge of
+  Exam Heartbeat 1.4.6. On a phone, the launcher covered its text "Exam monitoring is on".
+- A word lookup, a usage count or a change of the policy after the session has ended no longer opens the login page over
+  the page, so an unsaved answer in a quiz stays. The toolbar shows a message instead. Requests without an answer
+  end after 60 seconds.
+- Passages in a language for which the device has no allowed voice are left out with a message, as it was for whole pages.
+  Before, the browser chose a voice itself, which could be one that sends the text online.
+- Definitions and pronunciation rules with a "<", such as "p<0.05", are no longer cut. Before, such a rule also kept the
+  reading configuration of its course from loading in the Moodle App.
+- Links and text on the accent colour are readable in dark mode.
+- A selected word with signs such as `<b>` is looked up. The dictionary answered with an error before.
+- On Moodle 4.5, the states in the control centre and in the compliance report have their colour, and distances, numbers and
+  muted texts look like on newer versions.
+
 ## 0.7.2
 
 - The launcher and the toolbar no longer lie over other fixed controls in the same corner, such as a sticky footer or the

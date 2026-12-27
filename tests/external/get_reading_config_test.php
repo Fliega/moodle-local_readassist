@@ -59,7 +59,7 @@ final class get_reading_config_test extends advanced_testcase {
         $this->quiz = $generator->create_module('quiz', ['course' => $this->course->id]);
         $this->student = $generator->create_and_enrol($this->course, 'student');
         pronunciation::save_rule((int)context_course::instance($this->course->id)->id, (object)[
-            'term' => 'ATP', 'replacement' => 'A T P', 'lang' => '*', 'isregex' => 0,
+            'term' => 'ATP', 'replacement' => 'A T P <short>', 'lang' => '*', 'isregex' => 0,
         ]);
     }
 
@@ -94,6 +94,7 @@ final class get_reading_config_test extends advanced_testcase {
         $this->assertTrue($config['features']['tldr']);
         $this->assertFalse($config['features']['dictionary'], 'No dictionary pack is installed.');
         $this->assertSame(['ATP'], array_column($config['rules'], 'term'));
+        $this->assertSame(['A T P <short>'], array_column($config['rules'], 'replacement'));
     }
 
     /**

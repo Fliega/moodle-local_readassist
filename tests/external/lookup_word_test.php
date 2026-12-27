@@ -113,6 +113,39 @@ final class lookup_word_test extends advanced_testcase {
     }
 
     /**
+     * A definition with a "less than" sign arrives complete.
+     *
+     * @return void
+     */
+    public function test_lookup_keeps_less_than_sign(): void {
+        $source = make_request_directory() . '/source.jsonl';
+        file_put_contents($source, json_encode([
+            'word' => 'significant', 'lang_code' => 'en', 'pos' => 'adj', 'sounds' => [['ipa' => '/sɪɡˈnɪfɪkənt/']],
+            'senses' => [['glosses' => ['Unlikely to be chance, as in p<0.05.'], 'examples' => [['text' => 'n<30 is too few.']]]],
+        ]) . "\n");
+        sqlite_dict::close_all();
+        (new pack_builder('en'))->build($source, sqlite_dict::pack_path('en'));
+        $this->setUser($this->student);
+
+        $result = $this->lookup((int)context_course::instance($this->course->id)->id, 'significant');
+        $this->assertSame('Unlikely to be chance, as in p<0.05.', $result['entries'][0]['senses'][0]['gloss']);
+        $this->assertSame('n<30 is too few.', $result['entries'][0]['senses'][0]['example']);
+    }
+
+    /**
+     * A selection with signs of markup is looked up like any other word.
+     *
+     * @return void
+     */
+    public function test_lookup_of_signs(): void {
+        $this->setUser($this->student);
+        $contextid = (int)context_course::instance($this->course->id)->id;
+        $result = $this->lookup($contextid, 'p<b>0.05', 'en');
+        $this->assertFalse($result['found']);
+        $this->assertSame('p<b>0.05', $result['query']);
+    }
+
+    /**
      * Unknown words and regional codes fall back cleanly.
      *
      * @return void

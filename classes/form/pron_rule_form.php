@@ -47,7 +47,7 @@ class pron_rule_form extends moodleform {
         $mform->setType('id', PARAM_INT);
 
         $mform->addElement('text', 'term', get_string('pronterm', 'local_readassist'), ['size' => 40, 'maxlength' => 128]);
-        $mform->setType('term', PARAM_TEXT);
+        $mform->setType('term', PARAM_RAW);
         $mform->addRule('term', null, 'required', null, 'client');
         $mform->addHelpButton('term', 'pronterm', 'local_readassist');
 
@@ -57,7 +57,7 @@ class pron_rule_form extends moodleform {
             get_string('pronreplacement', 'local_readassist'),
             ['size' => 40, 'maxlength' => 255]
         );
-        $mform->setType('replacement', PARAM_TEXT);
+        $mform->setType('replacement', PARAM_RAW);
         $mform->addRule('replacement', null, 'required', null, 'client');
         $mform->addHelpButton('replacement', 'pronreplacement', 'local_readassist');
 

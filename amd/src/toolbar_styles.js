@@ -69,7 +69,8 @@ export const toolbarStyles = `
     --ra-border: var(--bs-border-color, #dee2e6);
     --ra-surface: var(--bs-tertiary-bg, #f5f6f7);
     --ra-accent: var(--bs-primary, var(--primary, #0f6cbf));
-    --ra-accent-fg: var(--bs-white, #ffffff);
+    --ra-accent-fg: #ffffff;
+    --ra-link: var(--bs-link-color, var(--ra-accent));
     --ra-warn-bg: var(--bs-warning-bg-subtle, #fff3cd);
     --ra-warn-fg: var(--bs-warning-text-emphasis, #664d03);
     --ra-danger-bg: var(--bs-danger-bg-subtle, #f8d7da);
@@ -106,7 +107,17 @@ button { cursor: pointer; }
 .ra-launcher {
     display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; padding-inline: 10px 14px; font-weight: 600;
 }
+/* Below the drawers of Boost that lie over the page on phones (from 1020), above those beside the page (1015). */
+.ra-launcher { z-index: 1018; }
 .ra-launcher:hover { border-color: var(--ra-accent); }
+.ra-launcher { inset-inline-start: calc(16px + var(--ra-shift, 0px)); }
+.ra-launcher.ra-end { inset-inline: auto 16px; }
+.ra-launcher.ra-compact { padding: 9px; }
+.ra-compact > span, .ra-compact > .ra-kbd {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.ra-launcher.ra-away { opacity: 0; pointer-events: none; }
 .ra-kbd, .ra-badge {
     font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: var(--ra-radius);
     background: var(--ra-surface); color: var(--ra-muted); border: 1px solid var(--ra-border); white-space: nowrap;
@@ -189,7 +200,7 @@ button { cursor: pointer; }
 .ra-popover-head, .ra-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ra-popover-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; }
 .ra-popover-title:focus { outline: none; }
-.ra-syl { color: var(--ra-accent); }
+.ra-syl { color: var(--ra-link); }
 .ra-syl-alt { color: var(--ra-fg); }
 .ra-dot { color: var(--ra-muted); padding: 0 1px; }
 .ra-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; }
@@ -242,7 +253,7 @@ button { cursor: pointer; }
 }
 .ra-primary:disabled { opacity: .6; cursor: default; }
 .ra-foot { margin: 20px 0 0; font-size: 14px; }
-.ra-foot a { display: inline-block; padding-block: 4px; color: var(--ra-accent); }
+.ra-foot a { display: inline-block; padding-block: 4px; color: var(--ra-link); }
 .ra-study .ra-context { margin-bottom: 10px; }
 .ra-tabs { display: flex; gap: 2px; margin: 0 0 14px; border-bottom: 1px solid var(--ra-border); }
 .ra-tab {
@@ -250,7 +261,7 @@ button { cursor: pointer; }
     font-size: 13px; font-weight: 700; color: var(--ra-muted); margin-bottom: -1px;
 }
 .ra-tab:hover { color: var(--ra-fg); }
-.ra-tab[aria-selected="true"] { color: var(--ra-accent); border-bottom-color: var(--ra-accent); }
+.ra-tab[aria-selected="true"] { color: var(--ra-link); border-bottom-color: var(--ra-accent); }
 .ra-note-muted { margin: 0 0 12px; font-size: 13px; color: var(--ra-muted); }
 .ra-points, .ra-cards, .ra-outline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ra-point {
@@ -259,7 +270,7 @@ button { cursor: pointer; }
 }
 .ra-point:hover { border-color: var(--ra-accent); }
 .ra-point-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
-    color: var(--ra-accent); margin-bottom: 2px; }
+    color: var(--ra-link); margin-bottom: 2px; }
 .ra-point-text { display: block; font-size: 14px; }
 .ra-card {
     display: flex; align-items: flex-start; gap: 8px; padding: 10px 8px 10px 12px; border-radius: 10px;

@@ -4,3 +4,81 @@
         display: none;
     }
 }
+
+/* Moodle 4.5 comes with Bootstrap 4 and has no rules for these classes. :where() adds no weight: the rules of newer themes win. */
+:where(.path-local-readassist, .path-admin-local-readassist) .gap-2 {
+    gap: 0.5rem;
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .gap-3 {
+    gap: 1rem;
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .row.gx-2 {
+    margin-right: calc(-0.5 * var(--bs-gutter-x, 0.5rem));
+    margin-left: calc(-0.5 * var(--bs-gutter-x, 0.5rem));
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .row.gx-2 > * {
+    padding-right: calc(var(--bs-gutter-x, 0.5rem) * 0.5);
+    padding-left: calc(var(--bs-gutter-x, 0.5rem) * 0.5);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .fs-3 {
+    font-size: calc(1.3rem + 0.6vw);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .fw-normal,
+:where(.path-local-readassist, .path-admin-local-readassist) .badge.fw-normal {
+    font-weight: 400;
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .fw-semibold {
+    font-weight: 600;
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .fw-bold {
+    font-weight: 700;
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .text-bg-primary {
+    color: #fff;
+    background-color: var(--primary);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .text-bg-success {
+    color: #fff;
+    background-color: var(--success);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .text-bg-warning {
+    color: #000;
+    background-color: var(--warning);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .text-bg-danger {
+    color: #fff;
+    background-color: var(--danger);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .text-bg-info {
+    color: #fff;
+    background-color: var(--info);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .text-bg-secondary {
+    color: #000;
+    background-color: var(--secondary);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .text-body-secondary {
+    color: rgba(29, 33, 37, 0.75);
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .bg-body-tertiary {
+    background-color: #f8f9fa;
+}
+
+:where(.path-local-readassist, .path-admin-local-readassist) .border-secondary-subtle {
+    border-color: #ebeef0;
+}

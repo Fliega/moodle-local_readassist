@@ -291,6 +291,19 @@ JS
     }
 
     /**
+     * Checks that the simulated speech was not asked to say a text.
+     *
+     * @Then /^ReadAssist should not have said "(?P<text_string>(?:[^"]|\\")*)"$/
+     * @param string $text Text, or part of a sentence.
+     */
+    public function readassist_should_not_have_said(string $text): void {
+        $said = (array)json_decode((string)$this->evaluate_script("sessionStorage.getItem('readassist_said') || '[]'"), true);
+        if (strpos(implode(' | ', $said), $text) !== false) {
+            throw new ExpectationException("ReadAssist said \"$text\".", $this->getSession());
+        }
+    }
+
+    /**
      * Forgets what the simulated speech said so far.
      *
      * @Given /^I clear what ReadAssist said$/
@@ -300,22 +313,24 @@ JS
     }
 
     /**
-     * Shows a fixed notice in the corner of the window where the toolbar has its place.
+     * Shows a notice in the corner of the window where the toolbar has its place.
      *
-     * @Given /^another control is fixed in the corner of the ReadAssist toolbar$/
+     * @Given /^another control (?P<way>is fixed|sticks) in the corner of the ReadAssist toolbar$/
+     * @param string $way "is fixed" or "sticks".
      */
-    public function another_control_is_fixed_in_the_corner(): void {
+    public function another_control_is_in_the_corner(string $way): void {
+        $position = $way === 'sticks' ? 'sticky' : 'fixed';
         $this->execute_script("(function() {
             const notice = document.createElement('div');
             notice.id = 'behat-corner-notice';
             notice.textContent = 'Notice in the corner';
-            notice.style.cssText = 'position:fixed;bottom:12px;left:12px;width:220px;height:36px;z-index:1030;background:#fff';
+            notice.style.cssText = 'position:{$position};bottom:12px;left:12px;width:220px;height:36px;z-index:9;background:#fff';
             document.body.append(notice);
         })();");
     }
 
     /**
-     * Checks that launcher or capsule leave the fixed notice free.
+     * Checks that launcher or capsule leave the notice free.
      *
      * @Then /^the ReadAssist toolbar should not cover the control in the corner$/
      */
@@ -333,6 +348,92 @@ JS
             })()");
             if (!$clear) {
                 throw new ExpectationException('The toolbar covers the control in the corner.', $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Ends the session of a person while a page is open in the browser.
+     *
+     * @Given /^the session of "(?P<username_string>(?:[^"]|\\")*)" ends beside the ReadAssist toolbar$/
+     * @param string $username User name.
+     */
+    public function the_session_ends(string $username): void {
+        \core\session\manager::destroy_user_sessions($this->get_user_id_by_identifier($username));
+    }
+
+    /**
+     * Scrolls through the page and checks that the launcher covers no link and no button when the page stands still.
+     *
+     * @Then /^the ReadAssist launcher should leave the controls of the page free$/
+     */
+    public function the_launcher_should_leave_the_controls_free(): void {
+        $this->execute_script(<<<'JS'
+(function() {
+    const root = document.querySelector('.local-readassist-host').shadowRoot;
+    const launcher = root.querySelector('[data-ra="launcher"]');
+    const covered = [];
+    let stops = 0;
+    const check = () => {
+        const area = launcher.getBoundingClientRect();
+        document.querySelectorAll('a[href], button, input, select, textarea').forEach((control) => {
+            [...control.getClientRects()].forEach((box) => {
+                const x = (Math.max(box.left, area.left) + Math.min(box.right, area.right)) / 2;
+                const y = (Math.max(box.top, area.top) + Math.min(box.bottom, area.bottom)) / 2;
+                const crossing = box.left < area.right && box.right > area.left
+                    && box.top < area.bottom && box.bottom > area.top;
+                const nodes = crossing ? document.elementsFromPoint(x, y) : [];
+                if (nodes[1] && (nodes[1] === control || control.contains(nodes[1]))) {
+                    covered.push(control.textContent.trim());
+                }
+            });
+        });
+    };
+    const next = (top) => {
+        window.scrollTo({top, behavior: 'instant'});
+        setTimeout(() => {
+            stops++;
+            check();
+            if (top + window.innerHeight < document.documentElement.scrollHeight) {
+                next(top + 211);
+            } else {
+                window.readassistCovered = JSON.stringify({covered, stops});
+            }
+        }, 400);
+    };
+    next(0);
+})();
+JS
+        );
+        $result = $this->spin(function (): string {
+            $result = $this->evaluate_script('window.readassistCovered');
+            if (!$result) {
+                throw new ExpectationException('The page is still scrolling.', $this->getSession());
+            }
+            return $result;
+        }, [], self::get_extended_timeout());
+        if (json_decode($result)->covered) {
+            throw new ExpectationException('The launcher covers: ' . $result, $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that the launcher lies behind an open drawer of Moodle or its shade.
+     *
+     * @Then /^the ReadAssist launcher should be covered$/
+     */
+    public function the_readassist_launcher_should_be_covered(): void {
+        $this->spin(function (): bool {
+            $covered = $this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const launcher = root ? root.querySelector('[data-ra=\"launcher\"]') : null;
+                const box = launcher ? launcher.getBoundingClientRect() : {width: 0};
+                return box.width > 0
+                    && document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2) !== root.host;
+            })()");
+            if (!$covered) {
+                throw new ExpectationException('The ReadAssist launcher lies on the open drawer', $this->getSession());
             }
             return true;
         });

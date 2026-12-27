@@ -26,10 +26,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
 import Pending from 'core/pending';
+import {add as addToast} from 'core/toast';
 import {Dock} from 'local_readassist/dock';
 import {createPageReader} from 'local_readassist/page_readers';
+import {request} from 'local_readassist/request';
 import {StudyDrawer} from 'local_readassist/study_drawer';
 import {pageStyles, toolbarStyles} from 'local_readassist/toolbar_styles';
 import {
@@ -617,9 +618,13 @@ class Toolbar {
             this.announce(this.strings.nosentences);
             return;
         }
-        this.reader.load(sentences);
+        const readable = this.withVoice(sentences);
+        if (!readable.length) {
+            return;
+        }
+        this.reader.load(readable);
         this.follow = true;
-        this.reader.play(this.firstVisible(sentences));
+        this.reader.play(this.firstVisible(readable));
         this.countUse();
     }
 
@@ -646,8 +651,12 @@ class Toolbar {
         if (this.el.capsule.hidden) {
             this.openCapsule(false);
         }
+        const readable = this.withVoice(sentences);
+        if (!readable.length) {
+            return;
+        }
         this.scope = 'selection';
-        this.reader.load(sentences);
+        this.reader.load(readable);
         this.follow = true;
         this.reader.play(0);
         this.countUse();
@@ -671,8 +680,12 @@ class Toolbar {
         if (this.el.capsule.hidden) {
             this.openCapsule(false);
         }
+        const readable = this.withVoice(sentences);
+        if (!readable.length) {
+            return;
+        }
         this.scope = scope;
-        this.reader.load(sentences);
+        this.reader.load(readable);
         this.follow = true;
         this.reader.play(0);
         this.countUse();
@@ -844,15 +857,46 @@ class Toolbar {
         if (!this.voices.length || this.voicesFor(lang).length) {
             return true;
         }
+        const message = this.noVoiceMessage(lang);
+        this.announce(message);
+        this.el.subtitle.textContent = message;
+        return false;
+    }
+
+    /**
+     * Says that there is no voice for a language.
+     *
+     * @param {string} lang Language.
+     * @returns {string}
+     */
+    noVoiceMessage(lang) {
         let name = toBcp47(lang);
         try {
             name = new Intl.DisplayNames([document.documentElement.lang || 'en'], {type: 'language'}).of(name) || name;
         } catch (e) {
             // Older browsers show the code.
         }
-        this.announce(format(this.strings.novoice, name));
-        this.el.subtitle.textContent = format(this.strings.novoice, name);
-        return false;
+        return format(this.strings.novoice, name);
+    }
+
+    /**
+     * Leaves out sentences in a language without an allowed voice, and tells the user.
+     *
+     * Without a voice of its own choice the browser would take any voice, also one that sends the text online.
+     *
+     * @param {Array} sentences Sentences from collectSentences().
+     * @returns {Array}
+     */
+    withVoice(sentences) {
+        if (!this.voices.length) {
+            return sentences;
+        }
+        const missing = new Set([...new Set(sentences.map((sentence) => sentence.lang))]
+            .filter((lang) => !this.voicesFor(lang).length));
+        const readable = sentences.filter((sentence) => !missing.has(sentence.lang));
+        // The toolbar shows the position while it reads the rest, so the message needs a place of its own.
+        missing.forEach((lang) => readable.length ? addToast(this.noVoiceMessage(lang)) : this.hasVoice(lang));
+        return readable;
     }
 
     /**
@@ -1070,7 +1114,8 @@ class Toolbar {
         try {
             this.showEntry(word, await this.lookup(word, range), range);
         } catch (error) {
-            this.el.popbody.replaceChildren(make('p', 'ra-msg', (error && error.message) || this.strings.dict_error));
+            const message = (error && error.errorcode && error.message) || this.strings.dict_error;
+            this.el.popbody.replaceChildren(make('p', 'ra-msg', message));
         } finally {
             pending.resolve();
         }
@@ -1096,10 +1141,11 @@ class Toolbar {
         }
         let result = await this.study.store.getLookup(key);
         if (!result) {
-            result = await Promise.resolve(Ajax.call([{
-                methodname: 'local_readassist_lookup_word',
-                args: {contextid: this.policy.contextid, word, lang: lang.replace(/-/g, '_')},
-            }])[0]);
+            result = await request('local_readassist_lookup_word', {
+                contextid: this.policy.contextid,
+                word,
+                lang: lang.replace(/-/g, '_'),
+            });
             await this.study.store.putLookup(key, result);
         }
         this.lookups.set(key, result);
@@ -1221,6 +1267,9 @@ class Toolbar {
      * @returns {void}
      */
     speakWord(word, lang, rate) {
+        if (!this.hasVoice(lang)) {
+            return;
+        }
         if (this.reader.state === 'playing') {
             this.reader.pause();
         } else {
@@ -1370,10 +1419,11 @@ class Toolbar {
         const pending = new Pending('local_readassist/savepolicy');
         this.el.save.disabled = true;
         try {
-            const result = await Promise.resolve(Ajax.call([{
-                methodname: 'local_readassist_save_policy',
-                args: {contextid: this.target.contextid, mode, locks},
-            }])[0]);
+            const result = await request('local_readassist_save_policy', {
+                contextid: this.target.contextid,
+                mode,
+                locks,
+            });
             const policy = JSON.parse(result.policy);
             this.policy = Object.assign({}, policy, {contextid: this.policy.contextid, lang: this.policy.lang});
             this.target.mode = mode;
@@ -1439,16 +1489,11 @@ class Toolbar {
     flushUsage() {
         clearTimeout(this.usageTimer);
         this.usageTimer = null;
-        const calls = Object.keys(this.usage).filter((feature) => this.usage[feature] > 0).map((feature) => ({
-            methodname: 'local_readassist_record_usage',
-            args: {contextid: this.policy.contextid, feature, count: Math.min(this.usage[feature], 100)},
-        }));
-        Object.keys(this.usage).forEach((feature) => {
+        Object.keys(this.usage).filter((feature) => this.usage[feature] > 0).forEach((feature) => {
+            const count = Math.min(this.usage[feature], 100);
             this.usage[feature] = 0;
+            request('local_readassist_record_usage', {contextid: this.policy.contextid, feature, count}).catch(() => null);
         });
-        if (calls.length) {
-            Ajax.call(calls).forEach((call) => call.catch(() => null));
-        }
     }
 
     /**
