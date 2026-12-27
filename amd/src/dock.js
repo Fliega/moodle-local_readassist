@@ -88,18 +88,21 @@ const steps = (from, to) => {
 const parentOf = (element) => element.parentElement || element.getRootNode().host || null;
 
 /**
- * Returns the fixed element a node belongs to.
+ * Returns the fixed element a node belongs to, or else the sticky one: a bar that sticks to the edge covers as much.
  *
  * @param {Element} node Node found by a hit test.
  * @returns {?Element}
  */
 const fixedParent = (node) => {
+    let sticky = null;
     for (let element = node; element && element !== document.body; element = parentOf(element)) {
-        if (getComputedStyle(element).position === 'fixed') {
+        const position = getComputedStyle(element).position;
+        if (position === 'fixed') {
             return element;
         }
+        sticky = sticky || (position === 'sticky' ? element : null);
     }
-    return null;
+    return sticky;
 };
 
 /**

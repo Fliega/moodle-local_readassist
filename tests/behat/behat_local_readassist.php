@@ -313,22 +313,24 @@ JS
     }
 
     /**
-     * Shows a fixed notice in the corner of the window where the toolbar has its place.
+     * Shows a notice in the corner of the window where the toolbar has its place.
      *
-     * @Given /^another control is fixed in the corner of the ReadAssist toolbar$/
+     * @Given /^another control (?P<way>is fixed|sticks) in the corner of the ReadAssist toolbar$/
+     * @param string $way "is fixed" or "sticks".
      */
-    public function another_control_is_fixed_in_the_corner(): void {
+    public function another_control_is_in_the_corner(string $way): void {
+        $position = $way === 'sticks' ? 'sticky' : 'fixed';
         $this->execute_script("(function() {
             const notice = document.createElement('div');
             notice.id = 'behat-corner-notice';
             notice.textContent = 'Notice in the corner';
-            notice.style.cssText = 'position:fixed;bottom:12px;left:12px;width:220px;height:36px;z-index:1030;background:#fff';
+            notice.style.cssText = 'position:{$position};bottom:12px;left:12px;width:220px;height:36px;z-index:9;background:#fff';
             document.body.append(notice);
         })();");
     }
 
     /**
-     * Checks that launcher or capsule leave the fixed notice free.
+     * Checks that launcher or capsule leave the notice free.
      *
      * @Then /^the ReadAssist toolbar should not cover the control in the corner$/
      */

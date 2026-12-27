@@ -83,6 +83,8 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-28 Open the question preview in windows between 360 and 1000 pixels width and 500 and 900 pixels height, and scroll in small
   steps. The launcher never lies on a button that can be pressed. Buttons that are switched off, such as *Start again* in a new
   preview, may be below it.
+- [ ] TP-29 With Exam Heartbeat 1.4.6 installed, open a monitored quiz attempt at 390 pixels and scroll in steps to the end. "Exam
+  monitoring is on" and *Need help?* are never below the launcher. (a bar that sticks to the edge: automatic)
 
 ## Reading and studying, as a learner
 

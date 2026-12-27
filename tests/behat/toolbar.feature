@@ -84,6 +84,13 @@ Feature: Read a page aloud with the ReadAssist toolbar
     When I open the ReadAssist toolbar
     Then the ReadAssist toolbar should not cover the control in the corner
 
+  Scenario: The toolbar leaves a bar that sticks to the lower edge free
+    Given I am on the "What is a cell?" "page activity" page logged in as "student1"
+    When another control sticks in the corner of the ReadAssist toolbar
+    Then the ReadAssist toolbar should not cover the control in the corner
+    When I open the ReadAssist toolbar
+    Then the ReadAssist toolbar should not cover the control in the corner
+
   Scenario: The launcher leaves the links of a page free on a phone
     Given the following "activities" exist:
       | activity | course | name    | idnumber | content |

@@ -8,6 +8,8 @@ All notable changes to ReadAssist are listed here.
   the page stands still after scrolling, the launcher looks for a free place near its corner and shows only its icon where
   the space is narrow. Corner, stored settings and Alt+K are unchanged.
 - On phones, the launcher lies below the open course index and the open block drawer. The open toolbar stays above them.
+- Launcher and toolbar also keep clear of bars that stick to the lower edge while the page scrolls, such as the badge of
+  Exam Heartbeat 1.4.6. On a phone, the launcher covered its text "Exam monitoring is on".
 - A word lookup, a usage count or a change of the policy after the session has ended no longer opens the login page over
   the page, so an unsaved answer in a quiz stays. The toolbar shows a message instead. Requests without an answer
   end after 60 seconds.
