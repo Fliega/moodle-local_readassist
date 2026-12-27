@@ -24,8 +24,6 @@ Administrators and teachers decide where the functions are available. Each categ
 *Full Study*, *Exam-Safe* (reading aloud and reading display only) or *No-Go*. This makes it possible to offer reading
 aloud as an accommodation in a quiz while the dictionary and the study tools are switched off.
 
-> **Status:** This is a beta release. Test it on a staging site before using it in production.
-
 ## Features
 
 ### Reading
@@ -80,21 +78,22 @@ The [feature reference](docs/features.md) describes all functions in detail.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 0.7.3 (beta) |
+| Release | 1.0.0 |
 | Dependencies | None. PHP extensions `sqlite3` and `zlib` for dictionary packs |
 
 ## Quality
 
-| What | How much, version 0.7.3 |
+| What | How much, version 1.0.0 |
 | --- | --- |
 | Unit tests | 96 tests with 961 checks, on Moodle 5.3 with PostgreSQL and MariaDB, on Moodle 4.5 with PostgreSQL |
-| Browser tests | 15 scenarios with 167 steps in Chrome on Moodle 5.3 |
+| Browser tests | 15 scenarios with 167 steps in Chrome and in Firefox on Moodle 5.3, in Chrome on Moodle 4.5 |
 | Launcher beside the controls of other pages | 483 scroll positions on 18 pages in three widths, also with open drawers, from right to left and beside buttons of other plugins: no control covered |
 | Suites of other plugins with ReadAssist installed | Timeline question type (15 scenarios), CertLedger (25), Exam Heartbeat (8) |
 | Data | 200 pronunciation rules, 61 policies in one course, a dictionary of 20,002 words, backup and two restores |
 | Outages | ended session and cut connection during a quiz attempt |
 
-Not tested: Safari and Firefox, screen readers, voices of phones, and the full English dictionary pack. The figures do
+The code is the same as in version 0.7.3, from which the figures of the trials come.
+Not tested: Safari, screen readers, voices of phones, and the full English dictionary pack. The figures do
 not replace a trial on your own site. The
 [test plan](https://github.com/Fliega/moodle-local_readassist/blob/main/docs/TEST_PLAN.md) describes all cases, the test
 data and the measured figures.

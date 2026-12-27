@@ -2,6 +2,12 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 1.0.0 - 2026-12-27
+
+First stable version. The code is the same as in 0.7.3.
+
+- All browser tests also run in Firefox now.
+
 ## 0.7.3 - 2026-12-26
 
 - The launcher no longer lies on buttons and links of a page, for example on "Save" of a question preview on a phone. When
