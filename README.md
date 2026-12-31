@@ -71,14 +71,14 @@ dictionary needs cron and the PHP extensions `sqlite3` and `zlib`.
 
 <br>
 
-| What | How much (version 1.0.0) |
+| What | How much (version 1.0.1; the rows marked * were measured with 1.0.0) |
 |---|---|
 | Unit tests | 96 tests with 961 checks, Moodle 5.3 (PostgreSQL, MariaDB) and 4.5 (PostgreSQL) |
-| Browser tests | 15 scenarios with 167 steps, Chrome and Firefox on Moodle 5.3, Chrome on 4.5 |
-| Button beside other controls | 483 scroll positions on 18 pages in three widths, also from right to left: no control covered |
-| Together with other plugins | the browser tests of the Timeline question type and of CertLedger pass with ReadAssist installed |
-| Data | 200 pronunciation rules, 61 policies in one course, a dictionary of 20,002 words, backup and two restores |
-| Outages | ended session and cut connection during a quiz attempt |
+| Browser tests | 15 scenarios with 167 steps in Firefox on Moodle 5.3; in Chrome with version 1.0.0 |
+| Button beside other controls * | 483 scroll positions on 18 pages in three widths, also from right to left: no control covered |
+| Together with other plugins * | the browser tests of the Timeline question type and of CertLedger pass with ReadAssist installed |
+| Data * | 200 pronunciation rules, 61 policies in one course, a dictionary of 20,002 words, backup and two restores |
+| Outages * | ended session and cut connection during a quiz attempt |
 
 The trials were made with 0.7.3, which has the same code. Not tested: Safari, screen readers, the voices of phones, and the full
 English dictionary. The [test plan](docs/TEST_PLAN.md) lets you repeat it on your own site.

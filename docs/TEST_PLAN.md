@@ -85,8 +85,8 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-28 Open the question preview in windows between 360 and 1000 pixels width and 500 and 900 pixels height, and scroll in small
   steps. The launcher never lies on a button that can be pressed. Buttons that are switched off, such as *Start again* in a new
   preview, may be below it.
-- [ ] TP-29 With Exam Heartbeat 1.4.6 installed, open a monitored quiz attempt at 390 pixels and scroll in steps to the end. "Exam
-  monitoring is on" and *Need help?* are never below the launcher. (a bar that sticks to the edge: automatic)
+- [ ] TP-29 With a plugin that shows a bar at the lower edge of a quiz attempt, open an attempt at 390 pixels and scroll in steps to the
+  end. The text and the buttons of the bar are never below the launcher. (a bar that sticks to the edge: automatic)
 
 ## Reading and studying, as a learner
 
@@ -100,6 +100,7 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-35 Add three flashcards and export them for Anki. The file has three lines, "p<0.05" is complete.
 - [ ] TP-36 Start the speed reader with 750 words per minute and close it with Escape. The focus is back on the button.
 - [ ] TP-37 Look up a word that does not exist. The card says that it was not found.
+- [ ] TP-75 Look up a word in the middle, at the top and at the bottom of a window of 1200 x 600 pixels. The word stays visible beside the card, also after the entry has loaded.
 
 ## Policies, as teacher and administrator
 
