@@ -31,7 +31,7 @@ use moodle_exception;
  *
  * @package    local_readassist
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class sync_dictionaries extends scheduled_task {

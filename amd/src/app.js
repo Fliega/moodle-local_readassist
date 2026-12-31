@@ -22,7 +22,7 @@
  *
  * @module     local_readassist/app
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -1161,12 +1161,18 @@ class Toolbar {
     placePopover(rect) {
         const popover = this.el.popover;
         const width = popover.offsetWidth;
-        const height = popover.offsetHeight;
-        let top = rect.bottom + 10;
-        if (top + height > window.innerHeight - 8 && rect.top - height - 10 > 8) {
-            top = rect.top - height - 10;
+        popover.style.maxHeight = '';
+        const below = window.innerHeight - rect.bottom - 18;
+        const above = rect.top - 18;
+        const under = popover.offsetHeight <= below || below >= above;
+        const room = under ? below : above;
+        // Where neither side is high enough, the card scrolls instead of lying on the word.
+        if (popover.offsetHeight > room && room >= 140) {
+            popover.style.maxHeight = room + 'px';
         }
-        top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+        const height = popover.offsetHeight;
+        const wanted = under ? rect.bottom + 10 : rect.top - height - 10;
+        const top = Math.max(8, Math.min(wanted, window.innerHeight - height - 8));
         const left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
         popover.style.top = top + 'px';
         popover.style.left = left + 'px';
@@ -1255,7 +1261,9 @@ class Toolbar {
             }
             body.append(block);
         });
-        this.placePopover(this.el.popover.getBoundingClientRect());
+        // The entry is taller than the waiting message: place it again, still beside the word.
+        const place = range.getBoundingClientRect();
+        this.placePopover(place.width || place.height ? place : this.el.popover.getBoundingClientRect());
     }
 
     /**

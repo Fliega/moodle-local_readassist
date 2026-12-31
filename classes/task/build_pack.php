@@ -35,7 +35,7 @@ use Throwable;
  *
  * @package    local_readassist
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class build_pack extends adhoc_task {
