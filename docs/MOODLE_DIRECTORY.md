@@ -1,4 +1,4 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
@@ -6,68 +6,37 @@ ReadAssist: text to speech, dictionary and reading aids
 
 ## Short summary
 
-Read aloud toolbar for Moodle 4.5 to 5.3 with sentence highlighting, dictionary, dyslexia-friendly fonts and colour tints. Works in quizzes, with an exam mode that switches study tools off. Beta release.
+Text to speech for Moodle pages and quizzes, with highlighted sentences, fonts for dyslexia, colour tints and a dictionary. Uses the voices of the device. Teachers choose what is allowed in an exam. Moodle 4.5 to 5.3.
 
 ## Description
 
-### Read aloud, also in the exam
+`Local plugin [local/readassist]`
 
-Students with dyslexia, low vision or a different first language often need a text read to them. Two questions follow for the institution: where is the text sent, and what else can the tool do during an exam?
+A toolbar that reads Moodle pages aloud and marks the sentence it is reading. ReadAssist helps students with dyslexia or poor eyesight and those who learn in a second language. It needs no other plugin and no speech service.
 
-ReadAssist adds a toolbar to Moodle pages and speaks with the voices installed on the student's device. Administrators and teachers decide in which categories, courses and activities each function is available. A quiz can offer read aloud as an accommodation while the dictionary and study tools are off.
+**Highlights**
 
-### Listening to a page
+- **Read aloud**: with the voices of the device, at five speeds
+- **Easier to read**: other fonts, wider spacing, colour tints and a line that follows the text
+- **Dictionary**: double-click a word to see what it means. An administrator installs a language pack first
+- **Flashcards**: put a new word on a card and learn it later
+- **Exam mode**: questions can be read aloud, but the dictionary and the cards are switched off
+- **Your rules**: full, exam-safe or off, for the site, a category, a course or one activity
+- **Pronunciation**: teach it how to say a name or a technical term
+- **Nothing leaves the site**: online voices of the browser stay off until an administrator allows them
 
-- Sentences and words are highlighted while they are spoken, and a spotlight can dim the other lines
-- There are five speeds, a choice of voices, and buttons for the previous and next sentence
-- Each quiz question has its own Listen button for the question and its answer options
-- In a Book, reading continues with the next chapter
-- Pronunciation rules for the site or a course correct names and technical terms
+*Limits: Does not replace a screen reader. Voices depend on the device. In the Moodle app on Android it opens in the browser. Not yet tried in Safari or on phones.*
 
-### Reading and studying
+## Pictures
 
-Students can switch to the fonts Atkinson Hyperlegible or OpenDyslexic, widen the text spacing or tint the background. Bionic reading and a speed reader are included.
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
 
-After a dictionary pack has been installed, a double click on a word shows its definition, phonetic spelling, syllables and synonyms. A study drawer offers the outline of the page, sentences selected as key points, and flashcards. Cards can be exported for Anki, and the page as Cornell notes. The key points are chosen by word statistics in the browser. The plugin uses no AI.
-
-### Three modes for courses and exams
-
-- Full Study: all functions
-- Exam-Safe: read aloud, line spotlight, fonts, spacing and colour tints only
-- No-Go: ReadAssist does not load for students
-
-A mode can be set for the site, a category, a course or a single activity. Once a category or course is Exam-Safe or No-Go, the levels inside it can only be stricter. In Safe Exam Browser, Exam-Safe is used by default. The server also refuses dictionary requests on such pages.
-
-### Is the text sent anywhere?
-
-By default, no. Only voices that run on the device are used, and the dictionary is stored on your Moodle server.
-
-Some browsers also offer online voices, such as the Natural voices of Microsoft Edge and the Google voices of Chrome on computers. With these, the browser sends the text being read to its maker. ReadAssist does not use them unless an administrator allows online voices in the site policy. If you allow them, mention it in your privacy notice.
-
-### Personal data
-
-Flashcards and voice settings stay in the student's browser. The usage totals are counted per course and day, without user ids. The only personal data that the plugin keeps on the server is the reading language a user has selected, which is covered by the Moodle Privacy API. Your server contacts kaikki.org, or another source you enter, to build dictionary packs, and GitHub for the list of packs.
-
-### Who sets the rules
-
-Every user, guests included, can use the toolbar where the policy allows it. Editing teachers and managers set the mode of their courses and activities. Managers also have the control centre and the policies of categories.
-
-### Start in five steps
-
-1. Install the plugin. It is switched on for the whole site in Full Study mode at once, so do this on a test site first.
-2. Open Site administration > Plugins > Local plugins > ReadAssist control centre.
-3. Set the mode and the locks under Site policy.
-4. Install a dictionary pack for your languages. This needs cron and the PHP extensions sqlite3 and zlib.
-5. Set Exam-Safe or No-Go in the settings of your exams, and check the page with the student preview.
-
-### Known limits
-
-- This is a beta release.
-- Voices and their quality depend on the device and browser. A device may have no voice for a language.
-- The Android version of the Moodle App cannot speak. It opens the page in the browser of the device.
-- Flashcards do not move from one browser to another.
-- Listening to a selected passage or defining a word starts with a text selection, so keyboard users need caret browsing for it.
-- The control centre contains an accessibility report in the VPAT 2.5 format, which names the criteria that are only partly met.
+1. ReadAssist reads a page about mitochondria aloud. The sentence is marked, the word energy is highlighted. The voice belongs to the device, and no speech service is asked.
+2. A biology page while it is read aloud. The current sentence is highlighted, and the bar at the bottom shows sentence 4 of 15, the speed, the voice and buttons to pause or skip.
+3. The word "membranes" is selected in a text. A card next to it shows the base form, syllables, pronunciation and two meanings, with buttons to listen and to make a flashcard.
+4. A quiz question with its own button to have it read aloud. The bar at the bottom carries the label Exam-Safe, the mode that only allows reading aloud.
+5. A teacher sets the rule for one quiz: inherit, Full Study, Exam-Safe or off. Exam-Safe is chosen, and single study features can be turned off below.
+6. The reading settings next to a page: the OpenDyslexic font, wider spacing and a cream tint are switched on, and the text on the left already uses them.
 
 ## Tags
 
