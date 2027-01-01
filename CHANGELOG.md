@@ -2,6 +2,10 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 1.0.3 - 2027-01-01
+
+- Every template and stylesheet names its copyright holder and licence, as Moodle asks for. Nothing changes in use.
+
 ## 1.0.2 - 2027-01-01
 
 - In courses with a language such as "English (US) K-12" or a text with an unusual language mark, nothing was read and the study tools did
