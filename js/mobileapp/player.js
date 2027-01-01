@@ -232,6 +232,7 @@ ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
             this.counted = {};
             this.follow = true;
             this.selectionText = '';
+            this.defining = 0;
             this.voices = [];
             const rate = parseFloat(load('rate', '1'));
             this.rate = SPEEDS.includes(rate) ? rate : 1;
@@ -921,16 +922,20 @@ ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
             if (!word || !this.site || !this.config) {
                 return;
             }
+            // Only the last word asked for may fill the sheet, whatever answer comes first.
+            const turn = ++this.defining;
             const box = this.el.dict;
             box.textContent = '';
             box.append(make('p', 'muted', strings.dict_loading));
             this.openSheet();
             box.hidden = false;
             this.site.read('local_readassist_lookup_word', {contextid: this.config.contextid, word, lang: ''})
-                .then((result) => this.showEntry(word, result))
+                .then((result) => (turn === this.defining ? this.showEntry(word, result) : result))
                 .catch(() => {
-                    box.textContent = '';
-                    box.append(make('p', 'muted', strings.dict_error));
+                    if (turn === this.defining) {
+                        box.textContent = '';
+                        box.append(make('p', 'muted', strings.dict_error));
+                    }
                 });
         }
 

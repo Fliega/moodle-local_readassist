@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace local_readassist;
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Tests which administration pages a manager without site configuration can open.
  *

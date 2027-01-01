@@ -117,4 +117,23 @@ Feature: Read a page aloud with the ReadAssist toolbar
     And the session of "teacher1" ends beside the ReadAssist toolbar
     When I press the "save" ReadAssist control
     Then the "live" ReadAssist control should contain "The policy was not saved."
+    And the "policyerror" ReadAssist control should be visible
+    And the "policyerror" ReadAssist control should contain "The policy was not saved."
     And I should see "Read these notes before the exam."
+
+  Scenario Outline: On a phone the page below the toolbar can be used and scrolled past it
+    Given the following "activities" exist:
+      | activity | course | name  | idnumber | content |
+      | page     | BIO1   | Cards | page4    | <div tabindex="0" style="height:300px">Card 1</div><div tabindex="0" style="height:300px">Card 2</div><div tabindex="0" style="height:300px">Card 3</div><p>The last line.</p> |
+    And I change window size to "<size>"
+    And I am on the "Cards" "page activity" page logged in as "student1"
+    Then ReadAssist should take clicks only on its visible buttons
+    And the end of the page should be above the ReadAssist toolbar
+    When I open the ReadAssist toolbar
+    Then ReadAssist should take clicks only on its visible buttons
+    And the end of the page should be above the ReadAssist toolbar
+
+    Examples:
+      | size    |
+      | 390x844 |
+      | 360x640 |

@@ -176,8 +176,14 @@ final class toolbar implements renderable, templatable {
             $strings['mode' . $mode] = $label;
         }
 
+        // The names of the categories and courses with a policy are only for people who may change one.
+        $policy = $this->policy;
+        if ($this->target === null) {
+            $policy['cascade'] = [];
+        }
+
         return [
-            'policy' => $this->policy,
+            'policy' => $policy,
             'rules' => pronunciation::rules_for_page($this->context, $this->policy['lang']),
             'loggedin' => isloggedin(),
             'onlinevoices' => !empty(get_config('local_readassist', 'onlinevoices')),

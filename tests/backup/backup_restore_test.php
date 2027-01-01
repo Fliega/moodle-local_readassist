@@ -37,6 +37,9 @@ require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 require_once($CFG->dirroot . '/course/lib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\backup_local_readassist_plugin::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\restore_local_readassist_plugin::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_readassist\local\restore_helper::class)]
 /**
  * Tests for backup and restore of policies and pronunciation rules.
  *
@@ -254,6 +257,33 @@ final class backup_restore_test extends advanced_testcase {
         $this->assertIsInt(restore_helper::restore_pronunciation_rule($context, (object)$base, $userid));
         $this->assertNull(restore_helper::restore_pronunciation_rule($context, (object)$base, $userid));
         $this->assertSame(1, pronunciation::count_rules((int)$context->id));
+    }
+
+    /**
+     * Terms that only differ in case or accents are rules of their own, whatever the database takes for equal.
+     *
+     * @return void
+     */
+    public function test_terms_are_compared_exactly(): void {
+        $this->setAdminUser();
+        $target = $this->getDataGenerator()->create_course();
+        $contextid = (int)context_course::instance($target->id)->id;
+        $source = (int)context_course::instance($this->course->id)->id;
+        $rules = ['\\d+ mg' => 1, '\\D+ mg' => 1, 'resume' => 0, 'résumé' => 0, 'p<0.05' => 0];
+        foreach ($rules as $term => $isregex) {
+            pronunciation::save_rule($source, (object)[
+                'term' => $term, 'replacement' => 'A & <b>B</b>', 'lang' => '*', 'isregex' => $isregex,
+            ]);
+        }
+
+        // The second restore adds nothing.
+        foreach ([1, 2] as $round) {
+            $this->backup_and_restore((int)$this->course->id, (int)$target->id, backup::TARGET_EXISTING_ADDING, true);
+            $terms = array_column(pronunciation::list_rules($contextid), 'term');
+            foreach (array_keys($rules) as $term) {
+                $this->assertCount(1, array_keys($terms, $term, true), $term . ' in round ' . $round);
+            }
+        }
     }
 
     /**

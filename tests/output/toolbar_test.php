@@ -217,6 +217,33 @@ final class toolbar_test extends advanced_testcase {
     }
 
     /**
+     * The names of the levels with a policy are only in the page for people who may change a policy there.
+     *
+     * @return void
+     */
+    public function test_names_of_levels_are_not_for_learners(): void {
+        $generator = $this->getDataGenerator();
+        $hidden = $generator->create_category(['name' => 'Repeat exams <draft>', 'visible' => 0]);
+        $category = $generator->create_category(['parent' => $hidden->id]);
+        $course = $generator->create_course(['category' => $category->id]);
+        $context = context_course::instance($course->id);
+        resolver::save_rule(context_coursecat::instance($hidden->id), resolver::MODE_EXAM_SAFE);
+
+        foreach (['student', 'teacher'] as $role) {
+            $this->setUser($generator->create_and_enrol($course, $role));
+            $config = toolbar::for_page($this->make_page($context))->get_config();
+            $this->assertNull($config['target'], $role);
+            $this->assertSame(resolver::MODE_EXAM_SAFE, $config['policy']['mode'], $role);
+            $this->assertStringNotContainsString('Repeat exams', json_encode($config), $role);
+        }
+
+        $this->setUser($generator->create_and_enrol($course, 'editingteacher'));
+        $config = toolbar::for_page($this->make_page($context))->get_config();
+        $this->assertCount(1, $config['policy']['cascade']);
+        $this->assertSame(resolver::MODE_EXAM_SAFE, $config['target']['ceiling']);
+    }
+
+    /**
      * The toolbar shows names as text, so they are not escaped in its configuration.
      *
      * @return void

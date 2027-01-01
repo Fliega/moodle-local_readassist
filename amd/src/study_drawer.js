@@ -26,6 +26,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {add as addToast} from 'core/toast';
 import {collectSentences, paint, rangeIn, splitSentences} from 'local_readassist/tts_engine';
 import {
     DeviceStore,
@@ -148,7 +149,8 @@ export class StudyDrawer {
         });
         el.cards.addEventListener('click', (event) => {
             const button = event.target.closest('[data-card]');
-            if (button) {
+            // The second click of a double click would hit the card that moved up.
+            if (button && event.detail < 2) {
                 this.removeCard(parseInt(button.dataset.card, 10));
             }
         });
@@ -553,7 +555,13 @@ export class StudyDrawer {
         };
         await this.store.saveCard(card);
         const count = (await this.store.listCards(card.courseid)).length;
-        this.toolbar.announce(this.toolbar.format(this.strings.card_saved, count));
+        const message = this.toolbar.format(this.strings.card_saved, count);
+        if (result) {
+            // The button in the dictionary shows it as well.
+            this.toolbar.announce(message);
+        } else {
+            addToast(message);
+        }
         this.countOnce('cards');
         if (this.isOpen() && this.tab === 'cards') {
             await this.renderCards();

@@ -32,26 +32,28 @@ use local_readassist\output\cockpit;
 
 $courseid = required_param('courseid', PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
+$id = optional_param('id', 0, PARAM_INT);
 
 $course = get_course($courseid);
 $context = context_course::instance($course->id);
-$PAGE->set_url('/local/readassist/pronunciation.php', ['courseid' => $course->id]);
+$baseurl = new moodle_url('/local/readassist/pronunciation.php', ['courseid' => $course->id]);
+// The full address, because people come back to it after they had to log in again.
+$pageurl = new moodle_url($baseurl, ($action !== '' ? ['action' => $action] : []) + ($id ? ['id' => $id] : []));
+$PAGE->set_url($pageurl);
 require_login($course);
 require_capability('local/readassist:configurecourse', $context);
 
-$baseurl = new moodle_url('/local/readassist/pronunciation.php', ['courseid' => $course->id]);
 $title = get_string('pronunciationcourse', 'local_readassist');
 $contextid = (int)$context->id;
 
 $PAGE->set_context($context);
-$PAGE->set_url($action === '' ? $baseurl : new moodle_url($baseurl, ['action' => $action]));
 $PAGE->set_pagelayout('incourse');
 $PAGE->set_title($title . moodle_page::TITLE_SEPARATOR . format_string($course->shortname, true, ['context' => $context]));
 $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
 
 if ($action === 'edit') {
-    $id = optional_param('id', 0, PARAM_INT);
-    $form = new pron_rule_form(new moodle_url($baseurl, ['action' => 'edit']));
+    // As text: a form drops the parameters of a moodle_url, and the page could not be opened again after a new login.
+    $form = new pron_rule_form($pageurl->out(false));
     if ($id) {
         $form->set_data(pronunciation::get_rule($id, $contextid));
     }

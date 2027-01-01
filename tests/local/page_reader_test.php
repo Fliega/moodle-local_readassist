@@ -24,6 +24,7 @@ use moodle_page;
 use moodle_url;
 use stdClass;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_readassist\local\page_reader::class)]
 /**
  * Tests for the quiz and Book readers.
  *

@@ -383,6 +383,7 @@ export class FocusNoise {
         this.context = null;
         this.gain = null;
         this.source = null;
+        this.wanted = false;
         this.volume = 0.3;
     }
 
@@ -444,6 +445,7 @@ export class FocusNoise {
      * @returns {Promise<void>}
      */
     async play() {
+        this.wanted = true;
         if (this.playing || !FocusNoise.supported()) {
             return;
         }
@@ -456,6 +458,10 @@ export class FocusNoise {
         }
         if (this.context.state === 'suspended') {
             await this.context.resume();
+            // Switched off, or on once more, while the browser started the audio.
+            if (!this.wanted || this.playing) {
+                return;
+            }
         }
         const now = this.context.currentTime;
         this.gain.gain.cancelScheduledValues(now);
@@ -474,6 +480,7 @@ export class FocusNoise {
      * @returns {void}
      */
     stop() {
+        this.wanted = false;
         if (!this.playing) {
             return;
         }
