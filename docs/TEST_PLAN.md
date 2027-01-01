@@ -44,8 +44,9 @@ two courses afterwards to remove everything except the people and the pack.
 | Unit tests | `vendor/bin/phpunit --testsuite local_readassist_testsuite` | no failures, no deprecations of Moodle |
 | One test | `vendor/bin/phpunit --filter test_lookup_keeps_less_than_sign` | no failures |
 | Browser tests | `php admin/tool/behat/cli/run.php --tags=@local_readassist` | all scenarios pass |
+| JavaScript tests | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, with Node 22.15 or newer; no Moodle needed | no failures |
 | Style | `moodle-plugin-ci phpcs --max-warnings 0 local/readassist` | no output |
-| JavaScript and styles | `npx grunt amd stylelint` in the plugin | no changes in `amd/build` |
+| JavaScript build and styles | `npx grunt amd stylelint` in the plugin | no changes in `amd/build` |
 
 Cases marked (automatic) are also covered by a unit or browser test.
 
@@ -88,6 +89,9 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-29 With a plugin that shows a bar at the lower edge of a quiz attempt, open an attempt at 390 pixels and scroll in steps to the
   end. The text and the buttons of the bar are never below the launcher. (a bar that sticks to the edge: automatic)
 
+- [ ] TP-76 On a phone, open a page whose last line is next to the launcher. Tap left, right and above the launcher: each tap reaches the
+  page. Scroll to the end: the last line stands above the launcher, and above the open toolbar too. (automatic)
+
 ## Reading and studying, as a learner
 
 - [ ] TP-30 Pause, resume, next and previous sentence, all five speeds. The mark follows the voice.
@@ -101,6 +105,15 @@ Cases marked (automatic) are also covered by a unit or browser test.
 - [ ] TP-36 Start the speed reader with 750 words per minute and close it with Escape. The focus is back on the button.
 - [ ] TP-37 Look up a word that does not exist. The card says that it was not found.
 - [ ] TP-75 Look up a word in the middle, at the top and at the bottom of a window of 1200 x 600 pixels. The word stays visible beside the card, also after the entry has loaded.
+- [ ] TP-77 Slow the network down to 8 seconds per request, double-click "membrane" and then at once "significant". The card of
+  "significant" keeps its own entry when the first answer comes in. The same in the Moodle app with *Define*. (automatic)
+- [ ] TP-78 Set the course language to a children's or school version, such as "English (US) K-12", and press play. The text is read, and the
+  study drawer opens. (automatic)
+- [ ] TP-79 Open a page that holds only a picture and press play. The toolbar says that there is no text to read. (automatic)
+- [ ] TP-80 Save three flashcards from the selection bar. A message confirms each one. Then double-click the cross of the first: only this
+  card is gone. (automatic)
+- [ ] TP-81 Tick the focus sound and take the tick away at once, several times, on a phone too. The sound follows the tick and never plays
+  twice. (automatic)
 
 ## Policies, as teacher and administrator
 
@@ -112,11 +125,16 @@ Cases marked (automatic) are also covered by a unit or browser test.
   (automatic)
 - [ ] TP-44 Enter a rule with a broken pattern. The form names the fault and keeps the text.
 - [ ] TP-45 Open the page in Safe Exam Browser. Exam-Safe is active, Alt+K does nothing.
+- [ ] TP-47 Look at the source of a page in RA-EXAM as `ra_s5` and search for the name of the category. It is not there. As `ra_teacher`
+  the shield lists it. (automatic)
+- [ ] TP-48 As `ra_teacher`, start to change a rule, end the session in a second tab and save. After the login the same rule is open again,
+  unchanged. The same with a new rule, and as administrator with the site policy, the policy of a category and the address of the
+  catalogue. (automatic)
 - [ ] TP-46 Switch ReadAssist off for the site. No page loads its scripts.
 
 ## Refused access
 
-- [ ] TP-50 As a learner, open `admin/manage.php`, `admin/compliance.php`, `pronunciation.php?contextid=...` and
+- [ ] TP-50 As a learner, open `admin/manage.php`, `admin/compliance.php`, `pronunciation.php?courseid=...` and
   `admin/category_policy.php?contextid=...`. All refuse.
 - [ ] TP-51 Call `local_readassist_save_policy` as a learner, with a foreign course, with mode 99 and with a wrong session
   key. All refuse, nothing changes. (automatic)
@@ -128,12 +146,16 @@ Cases marked (automatic) are also covered by a unit or browser test.
 
 - [ ] TP-60 Start a quiz attempt, write into the essay question, end the session in a second tab, then double-click a word.
   The page and the text stay, no login page opens. (automatic)
-- [ ] TP-61 Change a policy with the shield after the session has ended. "The policy was not saved." appears.
+- [ ] TP-61 Change a policy with the shield after the session has ended. "The policy was not saved." appears above the button.
   (automatic)
 - [ ] TP-62 Switch the network off and look up a word. The card shows a message; reading goes on.
 - [ ] TP-63 Slow the network down to 8 seconds per request. One lookup sends one request, and the page stays usable.
 - [ ] TP-64 Rename the file of the pack in the data folder (`readassist/dict/en.sqlite`). A lookup says that the dictionary is
   not available, reading goes on. After renaming it back, lookups work again.
+
+- [ ] TP-83 Put a small source file on a test server with a certificate that it signed itself, and build a pack from its https address. The
+  build fails with "SSL certificate problem", and no pack appears. Name the certificate in `curl.cainfo`, restart PHP and build again: it
+  works. The same with the address of the catalogue, which otherwise shows only the bundled list. (automatic)
 
 ## Copies and deletion
 
@@ -141,6 +163,8 @@ Cases marked (automatic) are also covered by a unit or browser test.
   policies each. (automatic)
 - [ ] TP-71 Duplicate an activity with a policy. The copy has the same policy. (automatic)
 - [ ] TP-72 Delete a copy. Its rules, policies and counters are gone, those of the original stay.
+- [ ] TP-82 On MariaDB, add the patterns `\d+ mg` and `\D+ mg` and the terms "resume" and "résumé" to a course, then restore its backup
+  into an existing course twice. Each of the four is there once. (automatic)
 - [ ] TP-73 Export the personal data of a learner. It holds the reading language, if one was chosen, and nothing else.
 - [ ] TP-74 Run the task "purge usage". Counters older than 400 days are gone.
 

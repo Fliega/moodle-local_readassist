@@ -44,13 +44,20 @@ if (!in_array($tab, cockpit::TABS, true)) {
 }
 $action = optional_param('action', '', PARAM_ALPHA);
 
-admin_externalpage_setup('local_readassist_manage', '', ['tab' => $tab]);
+// People come back to this address after they had to log in again, so it names the rule they were working on.
+$address = ['tab' => $tab];
+if ($tab === 'pronunciation' && in_array($action, ['edit', 'delete'], true)) {
+    $address += ['action' => $action, 'id' => optional_param('id', 0, PARAM_INT)];
+}
+admin_externalpage_setup('local_readassist_manage', '', $address);
 $PAGE->set_url(cockpit::url($tab));
 $systemcontextid = (int)context_system::instance()->id;
 $body = '';
 
+// The forms get their address as text: they drop the parameters of a moodle_url, and after a new login the tab is lost.
+
 if ($tab === 'policy') {
-    $form = new policy_form(cockpit::url('policy'), ['site' => true]);
+    $form = new policy_form(cockpit::url('policy')->out(false), ['site' => true]);
     $site = resolver::get_site_policy();
     $form->set_data([
         'enabled' => (int)$site->enabled,
@@ -72,7 +79,8 @@ if ($tab === 'policy') {
         . $form->render();
 } else if ($tab === 'pronunciation' && $action === 'edit') {
     $id = optional_param('id', 0, PARAM_INT);
-    $form = new pron_rule_form(cockpit::url('pronunciation', ['action' => 'edit']));
+    $editurl = cockpit::url('pronunciation', ['action' => 'edit'] + ($id ? ['id' => $id] : []));
+    $form = new pron_rule_form($editurl->out(false));
     if ($id) {
         $form->set_data(pronunciation::get_rule($id, $systemcontextid));
     }
@@ -134,7 +142,7 @@ if ($tab === 'policy') {
     }
     redirect(cockpit::url('packs'), get_string('packqueued', 'local_readassist'), null, notification::NOTIFY_SUCCESS);
 } else if ($tab === 'packs') {
-    $settingsform = new pack_settings_form(cockpit::url('packs', ['action' => 'settings']));
+    $settingsform = new pack_settings_form(cockpit::url('packs', ['action' => 'settings'])->out(false));
     $settingsform->set_data([
         'manifesturl' => pack_catalog::get_manifest_url(),
         'autosync' => (int)pack_catalog::is_autosync_enabled(),
@@ -144,7 +152,7 @@ if ($tab === 'policy') {
         redirect(cockpit::url('packs'), get_string('changessaved'), null, notification::NOTIFY_SUCCESS);
     }
 
-    $sourceform = new pack_source_form(cockpit::url('packs', ['action' => 'build']));
+    $sourceform = new pack_source_form(cockpit::url('packs', ['action' => 'build'])->out(false));
     if ($action === 'build' && ($data = $sourceform->get_data())) {
         try {
             pack_manager::queue_from_form($data, (int)$USER->id);

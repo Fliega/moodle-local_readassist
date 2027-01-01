@@ -38,6 +38,9 @@ use stored_file;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class pack_manager {
+    /** @var array Options of every request: Moodle accepts any certificate unless it is told to check them. */
+    public const VERIFY = ['CURLOPT_SSL_VERIFYPEER' => 1, 'CURLOPT_SSL_VERIFYHOST' => 2];
+
     /** @var string Build waits for its turn in the task queue. */
     public const STATE_QUEUED = 'queued';
 
@@ -335,7 +338,7 @@ final class pack_manager {
         $path = $dir . '/.download-' . $lang . '-' . time() . (str_ends_with($url, '.gz') ? '.jsonl.gz' : '.jsonl');
         $curl = new curl();
         $problem = null;
-        $result = $curl->download_one($url, null, [
+        $result = $curl->download_one($url, null, self::VERIFY + [
             'filepath' => $path,
             'CURLOPT_FOLLOWLOCATION' => 1,
             'CURLOPT_MAXREDIRS' => 5,
@@ -372,7 +375,11 @@ final class pack_manager {
      */
     private static function check_space(string $url, string $dir): void {
         $curl = new curl();
-        $curl->head($url, ['CURLOPT_FOLLOWLOCATION' => 1, 'CURLOPT_MAXREDIRS' => 5, 'CURLOPT_TIMEOUT' => 30]);
+        $curl->head($url, self::VERIFY + [
+            'CURLOPT_FOLLOWLOCATION' => 1,
+            'CURLOPT_MAXREDIRS' => 5,
+            'CURLOPT_TIMEOUT' => 30,
+        ]);
         $length = (int)($curl->get_info()['download_content_length'] ?? -1);
         $free = @disk_free_space($dir);
         if ($length > 0 && $free !== false && $free < $length * self::SPACE_FACTOR) {

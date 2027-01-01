@@ -171,7 +171,7 @@ final class pack_catalog {
         $due = $cached === '' ? $age > self::MANIFEST_RETRY : $age > self::MANIFEST_TTL;
         if ($fetch && $due) {
             $curl = new curl();
-            $json = $curl->get($url, [], [
+            $json = $curl->get($url, [], pack_manager::VERIFY + [
                 'CURLOPT_TIMEOUT' => 10,
                 'CURLOPT_CONNECTTIMEOUT' => 5,
                 'CURLOPT_NOPROGRESS' => 0,

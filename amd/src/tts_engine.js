@@ -352,6 +352,26 @@ const languageOf = (block, fallback) => {
 };
 
 /**
+ * Creates the sentence splitter of the browser for a language.
+ *
+ * Moodle has languages such as en_us_k12, and texts carry any lang attribute. Browsers refuse tags they cannot read, so
+ * the primary language is tried next, and then the language of the browser.
+ *
+ * @param {string} lang Language tag.
+ * @returns {Intl.Segmenter}
+ */
+const segmenterFor = (lang) => {
+    for (const tag of [lang, primaryLanguage(lang)]) {
+        try {
+            return new Intl.Segmenter(tag, {granularity: 'sentence'});
+        } catch (e) {
+            // Not a language tag.
+        }
+    }
+    return new Intl.Segmenter(undefined, {granularity: 'sentence'});
+};
+
+/**
  * Splits text into sentence spans, keeping abbreviations such as Dr. inside their sentence.
  *
  * @param {string} text Paragraph text.
@@ -361,7 +381,7 @@ const languageOf = (block, fallback) => {
 export const splitSentences = (text, lang) => {
     let spans = [];
     if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-        const segmenter = new Intl.Segmenter(lang, {granularity: 'sentence'});
+        const segmenter = segmenterFor(lang);
         for (const part of segmenter.segment(text)) {
             spans.push({start: part.index, end: part.index + part.segment.length});
         }

@@ -123,6 +123,18 @@ const format = (text, value) => {
 };
 
 /**
+ * Escapes a text for a toast, which Moodle shows as HTML. The language in it may come from an attribute of the page.
+ *
+ * @param {string} text Text.
+ * @returns {string}
+ */
+const escapeHtml = (text) => {
+    const holder = document.createElement('div');
+    holder.textContent = text;
+    return holder.innerHTML;
+};
+
+/**
  * Whether the user prefers less motion.
  *
  * @returns {boolean}
@@ -202,6 +214,7 @@ class Toolbar {
         this.pointerY = null;
         this.frame = null;
         this.lookups = new Map();
+        this.defining = 0;
         this.returnFocus = null;
         this.spotlight = loadSetting('spotlight', '0') === '1';
         const rate = parseFloat(loadSetting('rate', '1'));
@@ -615,7 +628,7 @@ class Toolbar {
         this.scope = 'page';
         const sentences = collectSentences(this.root, this.policy.lang);
         if (!sentences.length) {
-            this.announce(this.strings.nosentences);
+            this.nothingToRead();
             return;
         }
         const readable = this.withVoice(sentences);
@@ -645,7 +658,7 @@ class Toolbar {
         const sentences = collectSentences(root, this.policy.lang, range);
         this.el.selbar.hidden = true;
         if (!sentences.length) {
-            this.announce(this.strings.nosentences);
+            this.nothingToRead();
             return;
         }
         if (this.el.capsule.hidden) {
@@ -674,7 +687,7 @@ class Toolbar {
             return;
         }
         if (!sentences.length) {
-            this.announce(this.strings.nosentences);
+            this.nothingToRead();
             return;
         }
         if (this.el.capsule.hidden) {
@@ -689,6 +702,19 @@ class Toolbar {
         this.follow = true;
         this.reader.play(0);
         this.countUse();
+    }
+
+    /**
+     * Says that there is no text to read, in the toolbar and to screen readers.
+     *
+     * @returns {void}
+     */
+    nothingToRead() {
+        if (this.el.capsule.hidden) {
+            this.openCapsule(false);
+        }
+        this.el.subtitle.textContent = this.strings.nosentences;
+        this.announce(this.strings.nosentences);
     }
 
     /**
@@ -895,7 +921,7 @@ class Toolbar {
             .filter((lang) => !this.voicesFor(lang).length));
         const readable = sentences.filter((sentence) => !missing.has(sentence.lang));
         // The toolbar shows the position while it reads the rest, so the message needs a place of its own.
-        missing.forEach((lang) => readable.length ? addToast(this.noVoiceMessage(lang)) : this.hasVoice(lang));
+        missing.forEach((lang) => readable.length ? addToast(escapeHtml(this.noVoiceMessage(lang))) : this.hasVoice(lang));
         return readable;
     }
 
@@ -1101,6 +1127,8 @@ class Toolbar {
         if (!this.features().dictionary) {
             return;
         }
+        // Only the last word asked for may fill the card, whatever answer comes first.
+        const turn = ++this.defining;
         this.el.selbar.hidden = true;
         this.returnFocus = document.activeElement;
         this.el.poptitle.textContent = word;
@@ -1112,8 +1140,14 @@ class Toolbar {
 
         const pending = new Pending('local_readassist/define');
         try {
-            this.showEntry(word, await this.lookup(word, range), range);
+            const result = await this.lookup(word, range);
+            if (turn === this.defining) {
+                this.showEntry(word, result, range);
+            }
         } catch (error) {
+            if (turn !== this.defining) {
+                return;
+            }
             const message = (error && error.errorcode && error.message) || this.strings.dict_error;
             this.el.popbody.replaceChildren(make('p', 'ra-msg', message));
         } finally {
@@ -1303,6 +1337,7 @@ class Toolbar {
         if (this.el.popover.hidden) {
             return;
         }
+        this.defining++;
         this.el.popover.hidden = true;
         if (restore && this.returnFocus instanceof HTMLElement && this.returnFocus.isConnected) {
             this.returnFocus.focus();
@@ -1330,6 +1365,7 @@ class Toolbar {
             box.checked = !!this.target.locks[box.value];
         });
         this.el.preview.checked = this.preview;
+        this.el.policyerror.hidden = true;
         this.syncLocks();
         this.el.drawer.hidden = false;
         this.el.shield.setAttribute('aria-expanded', 'true');
@@ -1426,6 +1462,7 @@ class Toolbar {
 
         const pending = new Pending('local_readassist/savepolicy');
         this.el.save.disabled = true;
+        this.el.policyerror.hidden = true;
         try {
             const result = await request('local_readassist_save_policy', {
                 contextid: this.target.contextid,
@@ -1443,7 +1480,10 @@ class Toolbar {
             this.render();
             this.announce(this.strings.policy_saved);
         } catch (error) {
-            this.announce(format(this.strings.policy_failed, (error && error.message) || ''));
+            const message = format(this.strings.policy_failed, (error && error.errorcode && error.message) || '').trim();
+            this.el.policyerror.textContent = message;
+            this.el.policyerror.hidden = false;
+            this.announce(message);
         } finally {
             this.el.save.disabled = false;
             pending.resolve();

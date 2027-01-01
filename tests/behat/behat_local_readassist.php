@@ -438,4 +438,126 @@ JS
             return true;
         });
     }
+
+    /**
+     * Opens a page of ReadAssist with a form.
+     *
+     * @Given /^I open the ReadAssist "(?P<page_string>(?:[^"]|\\")*)" form$/
+     * @param string $page Page name, such as "Site policy", "Packs", "Site rule", "Course rule of BIO1" or "Category of CAT1".
+     */
+    public function i_open_the_readassist_form(string $page): void {
+        global $DB;
+        [$name, $of] = explode(' of ', $page) + ['', ''];
+        $manage = '/local/readassist/admin/manage.php';
+        switch ($name) {
+            case 'Site policy':
+                $url = new moodle_url($manage, ['tab' => 'policy']);
+                break;
+            case 'Packs':
+                $url = new moodle_url($manage, ['tab' => 'packs']);
+                break;
+            case 'Site rule':
+                $url = new moodle_url($manage, ['tab' => 'pronunciation', 'action' => 'edit']);
+                break;
+            case 'Course rule':
+            case 'Saved course rule':
+                $courseid = $this->get_course_id($of);
+                $params = ['courseid' => $courseid, 'action' => 'edit'];
+                if ($name === 'Saved course rule') {
+                    $contextid = \context_course::instance($courseid)->id;
+                    $params['id'] = $DB->get_field('local_readassist_pron', 'id', ['contextid' => $contextid], MUST_EXIST);
+                }
+                $url = new moodle_url('/local/readassist/pronunciation.php', $params);
+                break;
+            case 'Category':
+                $categoryid = (int)$DB->get_field('course_categories', 'id', ['idnumber' => $of], MUST_EXIST);
+                $url = new moodle_url('/local/readassist/admin/category_policy.php', [
+                    'contextid' => \context_coursecat::instance($categoryid)->id,
+                ]);
+                break;
+            default:
+                throw new ExpectationException("Unknown ReadAssist form \"$page\".", $this->getSession());
+        }
+        $this->execute('behat_general::i_visit', [$url]);
+        // The forms of the dictionary packs are folded.
+        $this->execute_script("document.querySelectorAll('#region-main details').forEach((part) => part.setAttribute('open', ''))");
+    }
+
+    /**
+     * Requests the pronunciation rules of a course by address and checks that they are refused.
+     *
+     * @Then /^the ReadAssist rules of "(?P<course_string>(?:[^"]|\\")*)" are refused$/
+     * @param string $course Short name of the course.
+     */
+    public function the_readassist_rules_are_refused(string $course): void {
+        $url = new moodle_url('/local/readassist/pronunciation.php', ['courseid' => $this->get_course_id($course)]);
+        $content = (string)$this->evaluate_script("(() => {
+            const request = new XMLHttpRequest();
+            request.open('GET', " . json_encode($url->out(false)) . ", false);
+            request.send();
+            return request.responseText;
+        })()");
+        if (!str_contains($content, 'nopermissions')) {
+            throw new ExpectationException('The rules of the course are open.', $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that only the visible part of the toolbar takes clicks: everywhere else they reach the page.
+     *
+     * @Then /^ReadAssist should take clicks only on its visible buttons$/
+     */
+    public function readassist_should_take_clicks_only_on_its_buttons(): void {
+        $this->spin(function (): bool {
+            $result = $this->evaluate_script("(function() {
+                const host = document.querySelector('.local-readassist-host');
+                const parts = ['launcher', 'capsule'].map((name) => host.shadowRoot.querySelector('[data-ra=\"' + name + '\"]'))
+                    .filter((element) => element.getClientRects().length > 0).map((element) => element.getBoundingClientRect());
+                const wrong = [];
+                let inside = 0;
+                for (let x = 2; x < window.innerWidth; x += 6) {
+                    for (let y = 2; y < window.innerHeight; y += 6) {
+                        if (document.elementFromPoint(x, y) !== host) {
+                            continue;
+                        }
+                        if (parts.some((box) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)) {
+                            inside++;
+                        } else {
+                            wrong.push(x + ',' + y);
+                        }
+                    }
+                }
+                return JSON.stringify({inside, wrong});
+            })()");
+            $found = json_decode((string)$result);
+            if (!$found || !$found->inside || $found->wrong) {
+                throw new ExpectationException('ReadAssist takes clicks beside its buttons: ' . $result, $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Scrolls to the end of the page and checks that its last text lies above the toolbar.
+     *
+     * @Then /^the end of the page should be above the ReadAssist toolbar$/
+     */
+    public function the_end_of_the_page_should_be_above_the_toolbar(): void {
+        $this->execute_script("window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})");
+        $this->spin(function (): bool {
+            $result = $this->evaluate_script("(function() {
+                const root = " . self::ROOT . ";
+                const part = ['capsule', 'launcher'].map((name) => root.querySelector('[data-ra=\"' + name + '\"]'))
+                    .find((element) => element.getClientRects().length > 0);
+                const texts = document.querySelectorAll('#region-main p, #region-main a');
+                const last = texts[texts.length - 1].getBoundingClientRect();
+                return JSON.stringify({text: last.bottom, toolbar: part.getBoundingClientRect().top});
+            })()");
+            $found = json_decode((string)$result);
+            if (!$found || $found->text > $found->toolbar) {
+                throw new ExpectationException('The toolbar lies on the end of the page: ' . $result, $this->getSession());
+            }
+            return true;
+        });
+    }
 }

@@ -2,6 +2,26 @@
 
 All notable changes to ReadAssist are listed here.
 
+## 1.0.2 - 2027-01-01
+
+- In courses with a language such as "English (US) K-12" or a text with an unusual language mark, nothing was read and the study tools did
+  not open. The text is read now.
+- Looking up a second word while the first answer was still on its way could end with the entry of the first word under the second, in the
+  page and in the Moodle app.
+- When a policy could not be saved, only screen readers were told. The message now stands above the button.
+- "There is no text to read" and "Saved to flashcards" were also only told to screen readers. Both are visible now.
+- A double click on the cross of a flashcard also deleted the next card.
+- The focus sound could start although it was switched off again, or play twice.
+- After a long break, people who logged in again while they wrote a pronunciation rule or changed a policy saw an error or another page. They
+  are back at their form now.
+- The names of categories and courses with a policy, hidden ones too, were in the source of the page for everybody. Now only people who may
+  change the policy get them.
+- The certificate of the server was not checked when the catalogue or a dictionary source was downloaded, so somebody in between could have
+  sent other data. It is checked now. Sites that download from a server with a certificate of their own authority name that authority in
+  `curl.cainfo` of `php.ini`.
+- On MySQL and MariaDB, restoring a course left out pronunciation rules that differ from another one only in upper and lower case or
+  accents, such as the patterns "\d+" and "\D+".
+
 ## 1.0.1 - 2026-12-31
 
 - The dictionary card no longer covers the word it explains. It opens below or above the word and scrolls where there is little room.

@@ -49,7 +49,8 @@ $PAGE->set_title($title . ': ' . $context->get_context_name(false));
 $PAGE->set_heading($context->get_context_name(false));
 
 $rule = resolver::get_rule($context);
-$form = new policy_form($url);
+// As text: a form drops the parameters of a moodle_url, and the page could not be opened again after a new login.
+$form = new policy_form($url->out(false));
 $locks = [];
 foreach (resolver::LOCKS as $lock) {
     $locks[$lock] = $rule && !empty($rule->{'lock' . $lock});

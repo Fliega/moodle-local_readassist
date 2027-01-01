@@ -20,6 +20,7 @@ namespace local_readassist\output;
 
 use advanced_testcase;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_readassist\output\mobile::class)]
 /**
  * Tests for the Moodle App support.
  *

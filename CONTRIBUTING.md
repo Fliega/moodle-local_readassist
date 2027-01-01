@@ -33,6 +33,12 @@ vendor/bin/phpunit --testsuite local_readassist_testsuite
 php admin/tool/behat/cli/run.php --tags=@local_readassist
 ```
 
+The JavaScript tests need no Moodle, only Node 22.15 or newer. In the folder of the plugin:
+
+```bash
+node --test 'tests/js/*.test.mjs'
+```
+
 The [test plan](docs/TEST_PLAN.md) lists the cases to try by hand and the script that creates the test data. A fix or a new
 feature adds or changes a case there.
 

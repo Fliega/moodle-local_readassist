@@ -32,6 +32,9 @@ list is used.
 
 - The PHP extensions `sqlite3` and `zlib` are needed.
 - Downloads follow the HTTP security settings of the site.
+- The certificate of the server is checked. For a server of your own whose certificate comes from your own authority, set
+  `curl.cainfo` in `php.ini`, for the web server and for cron, to a file with the certificates of the public authorities and
+  yours. Otherwise the build ends with "SSL certificate problem", and a catalogue from there is not read.
 - Building a pack needs about three times the download size in free disk space.
 - Downloads over 20 GB and sources over 100 GB unpacked are refused. 500 MB of disk space always stay free.
 

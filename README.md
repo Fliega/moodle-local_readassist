@@ -67,14 +67,15 @@ dictionary needs cron and the PHP extensions `sqlite3` and `zlib`.
 ## Quality
 
 <details>
-<summary>96 unit tests, and 483 positions on 18 pages where the button covers nothing. Not tried on Safari or with screen readers.</summary>
+<summary>103 unit tests, and 483 positions on 18 pages where the button covers nothing. Not tried on Safari or with screen readers.</summary>
 
 <br>
 
-| What | How much (version 1.0.1; the rows marked * were measured with 1.0.0) |
+| What | How much (version 1.0.2; the rows marked * were measured with 1.0.0) |
 |---|---|
-| Unit tests | 96 tests with 961 checks, Moodle 5.3 (PostgreSQL, MariaDB) and 4.5 (PostgreSQL) |
-| Browser tests | 15 scenarios with 167 steps in Firefox on Moodle 5.3; in Chrome with version 1.0.0 |
+| Unit tests | 103 tests with 996 checks, Moodle 4.5 and 5.3, each with PostgreSQL and MariaDB |
+| Browser tests | 25 scenarios with 333 steps in Chrome, Moodle 4.5 and 5.3; in Firefox with version 1.0.1 |
+| JavaScript tests | 44 tests, also with a server that refuses, hangs or has ended the login |
 | Button beside other controls * | 483 scroll positions on 18 pages in three widths, also from right to left: no control covered |
 | Together with other plugins * | the browser tests of the Timeline question type and of CertLedger pass with ReadAssist installed |
 | Data * | 200 pronunciation rules, 61 policies in one course, a dictionary of 20,002 words, backup and two restores |

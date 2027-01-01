@@ -27,6 +27,7 @@ use local_readassist\local\pronunciation;
 use local_readassist\policy\resolver;
 use stdClass;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_readassist\external\get_reading_config::class)]
 /**
  * Tests for the reading configuration web service of the app.
  *

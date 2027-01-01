@@ -93,7 +93,8 @@ final class restore_helper {
         }
 
         $record = ['contextid' => (int)$context->id, 'lang' => $lang, 'term' => $term, 'isregex' => $isregex];
-        if ($DB->record_exists(pronunciation::TABLE, $record)) {
+        // Compared here: some databases take \d and \D, or "resume" and "résumé", for the same term.
+        if (in_array($term, $DB->get_records_menu(pronunciation::TABLE, $record, '', 'id, term'), true)) {
             return null;
         }
         $now = time();
